@@ -51,7 +51,7 @@ export function ProblemStatsView({ stats }) {
           <h3>난이도별 해결</h3>
           <p className="mypage-analysis__caption">해결한 문제의 난이도 분포</p>
           <div className="mypage-analysis__bars">
-            {["BRONZE", "SILVER", "GOLD", "PLATINUM", "DIAMOND", "RUBY", "UNRATED"].map((tier) => {
+            {["BRONZE", "SILVER", "GOLD", "PLATINUM", "DIAMOND", "MASTER"].map((tier) => {
               const count = stats.difficulties.filter((item) => item.difficulty.split("_")[0] === tier).reduce((sum, item) => sum + item.solvedCount, 0);
               return <div className="mypage-analysis__bar-row" key={tier}>
                 <span>{tier[0] + tier.slice(1).toLowerCase()}</span>

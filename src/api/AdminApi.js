@@ -3,10 +3,10 @@ import { request } from "./apiClient";
 // 관리자 화면에서 쓰는 API. 쓰기 요청은 모두 서버가 관리자 권한을 검사한다(아니면 403 A004)
 
 export const PROBLEM_DIFFICULTIES = [
-  "UNRATED",
-  ...["BRONZE", "SILVER", "GOLD", "PLATINUM", "DIAMOND", "RUBY"].flatMap((group) =>
+  ...["BRONZE", "SILVER", "GOLD", "PLATINUM", "DIAMOND"].flatMap((group) =>
     ["5", "4", "3", "2", "1"].map((grade) => `${group}_${grade}`),
   ),
+  "MASTER",
 ];
 
 // "GOLD_3" → "Gold 3", "UNRATED" → "Unrated"

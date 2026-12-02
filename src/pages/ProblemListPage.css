@@ -11,6 +11,11 @@
   grid-template-columns: 72px minmax(0, 1fr);
 }
 
+.problem-list-loading {
+  margin-top: calc(var(--space-md) + 10px);
+  font-size: var(--font-size-tagline);
+}
+
 .problem-filter {
   min-height: calc(100vh - var(--global-nav-height));
   padding: var(--space-xl) var(--space-lg);
@@ -111,6 +116,15 @@
 .filter-section h3 {
   margin-bottom: var(--space-sm);
   font-size: var(--font-size-caption);
+}
+
+.filter-section p + .status-options {
+  margin-top: var(--space-sm);
+}
+
+.problem-filter__login-hint-line {
+  display: block;
+  margin-top: 7px;
 }
 
 .solver-scale {
