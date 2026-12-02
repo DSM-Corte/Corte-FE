@@ -80,7 +80,12 @@ function renderMarkdownChunk(chunk, chunkIndex) {
 
     blocks.push(
       <p key={`p-${chunkIndex}-${index}`}>
-        {renderInline(paragraphLines.join(" "))}
+        {paragraphLines.map((line, lineIndex) => (
+          <span key={lineIndex}>
+            {lineIndex > 0 && <br />}
+            {renderInline(line)}
+          </span>
+        ))}
       </p>,
     );
     paragraphLines = [];
