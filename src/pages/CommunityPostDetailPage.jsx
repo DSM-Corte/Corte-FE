@@ -8,6 +8,7 @@ import {
 } from "../api/BoardApi";
 import CodeRunModal from "../components/community/CodeRunModal";
 import MarkdownPreview from "../components/community/MarkdownPreview";
+import PostComments from "../components/community/PostComments";
 import "./CommunityPostDetailPage.css";
 import "./CommunityWritePage.css";
 
@@ -162,6 +163,8 @@ function CommunityPostDetailPage() {
           />
         </article>
       </section>
+
+      <PostComments postId={post.id} />
 
       {activeSnippet && (
         <CodeRunModal
