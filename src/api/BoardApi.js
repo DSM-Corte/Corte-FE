@@ -173,3 +173,59 @@ export async function getBoardPostList(options = {}) {
     hasNextPage: data.page + 1 < totalPages,
   };
 }
+
+// 댓글 ----------------------------------------------------------------
+
+export const POST_COMMENT_PAGE_SIZE = 20;
+export const POST_COMMENT_MAX_LENGTH = 500;
+
+function commentsPath(postId, suffix = "") {
+  return `${postPath(postId)}/comments${suffix}`;
+}
+
+function toComment(response) {
+  return {
+    id: response.id,
+    content: response.content ?? "",
+    authorName: response.author,
+    authorId: response.authorId,
+    createdAt: response.createdAt,
+    updatedAt: response.updatedAt ?? response.createdAt,
+  };
+}
+
+// 댓글은 오래된 순으로 온다. page는 0부터 시작한다
+export async function getPostComments(postId, { page = 0, size = POST_COMMENT_PAGE_SIZE } = {}) {
+  const data = await request(`${commentsPath(postId)}?page=${page}&size=${size}`);
+
+  return {
+    items: data.content.map(toComment),
+    page: data.page,
+    totalCount: data.totalElements,
+    hasNextPage: data.page + 1 < data.totalPages,
+  };
+}
+
+export async function createPostComment(postId, content) {
+  const comment = await request(commentsPath(postId), {
+    method: "POST",
+    body: { content: String(content ?? "").trim() },
+  });
+
+  return toComment(comment);
+}
+
+export async function updatePostComment(postId, commentId, content) {
+  const comment = await request(commentsPath(postId, `/${encodeURIComponent(commentId)}`), {
+    method: "PATCH",
+    body: { content: String(content ?? "").trim() },
+  });
+
+  return toComment(comment);
+}
+
+export function deletePostComment(postId, commentId) {
+  return request(commentsPath(postId, `/${encodeURIComponent(commentId)}`), {
+    method: "DELETE",
+  });
+}
