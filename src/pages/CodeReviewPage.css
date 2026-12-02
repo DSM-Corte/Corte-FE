@@ -66,6 +66,16 @@
   line-height: var(--line-height-body);
 }
 
+.code-review-hero--list {
+  container-type: inline-size;
+}
+
+.code-review-hero--list h1 {
+  max-width: none;
+  font-size: min(5.4cqi, var(--font-size-hero));
+  white-space: nowrap;
+}
+
 .code-review-shell,
 .code-review-create-shell {
   padding-bottom: var(--space-section);
@@ -133,6 +143,29 @@
 .code-review-filter-panel {
   display: grid;
   margin-bottom: var(--space-lg);
+}
+
+.code-review-filter-panel .code-review-problem-search__input {
+  padding-inline: var(--space-sm);
+  background: var(--color-canvas);
+}
+
+.code-review-filter-panel button {
+  flex-shrink: 0;
+  padding: var(--space-xxs) var(--space-xs);
+  border: 1px solid var(--color-divider-soft);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-pearl);
+  color: var(--color-body);
+  font-size: var(--font-size-caption);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.code-review-filter-panel button[type="submit"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .code-review-related-problem-field {

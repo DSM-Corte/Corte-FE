@@ -67,7 +67,7 @@ function CodeReviewPage() {
 
   return (
     <main className="code-review-page">
-      <section className="code-review-hero">
+      <section className="code-review-hero code-review-hero--list">
         <p className="code-review-hero__eyebrow">Code Review</p>
         <h1>코드를 다시 읽고 개선점을 남겨보세요</h1>
         <p>
@@ -98,19 +98,19 @@ function CodeReviewPage() {
               inputMode="numeric"
               aria-label="문제 번호"
             />
+            <button type="submit">검색</button>
+            {problemId && (
+              <button
+                type="button"
+                onClick={() => {
+                  setProblemInput("");
+                  setSearchParams({});
+                }}
+              >
+                필터 해제
+              </button>
+            )}
           </div>
-          <button type="submit">검색</button>
-          {problemId && (
-            <button
-              type="button"
-              onClick={() => {
-                setProblemInput("");
-                setSearchParams({});
-              }}
-            >
-              필터 해제
-            </button>
-          )}
         </form>
 
         {error ? (
