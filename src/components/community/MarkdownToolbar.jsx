@@ -27,6 +27,7 @@ function MarkdownToolbar({
   onSubmit,
   onUploadImage,
   isSaving,
+  submitLabel = "작성하기",
 }) {
   return (
     <div className="board-editor-toolbar" aria-label="마크다운 편집 도구">
@@ -59,7 +60,7 @@ function MarkdownToolbar({
           onClick={onSubmit}
           className="board-editor-submit"
         >
-          작성하기
+          {submitLabel}
         </Button>
       </div>
     </div>
