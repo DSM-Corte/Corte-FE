@@ -23,13 +23,11 @@ const toolbarGroups = [
 ];
 
 function MarkdownToolbar({
-  viewMode,
-  onChangeViewMode,
   onInsert,
   onSubmit,
   onUploadImage,
   isSaving,
-  submitLabel = "제출하기",
+  submitLabel = "작성하기",
 }) {
   return (
     <div className="board-editor-toolbar" aria-label="마크다운 편집 도구">
@@ -55,27 +53,6 @@ function MarkdownToolbar({
       </div>
 
       <div className="board-editor-toolbar__actions">
-        <div className="board-editor-view-toggle" role="tablist" aria-label="작성 보기">
-          <button
-            type="button"
-            className={viewMode === "editor" ? "is-active" : ""}
-            aria-selected={viewMode === "editor"}
-            role="tab"
-            onClick={() => onChangeViewMode("editor")}
-          >
-            Editor
-          </button>
-          <button
-            type="button"
-            className={viewMode === "preview" ? "is-active" : ""}
-            aria-selected={viewMode === "preview"}
-            role="tab"
-            onClick={() => onChangeViewMode("preview")}
-          >
-            Preview
-          </button>
-        </div>
-
         <Button
           type="button"
           size="medium"

@@ -162,7 +162,11 @@ function LeaderboardPage() {
         <div className="leaderboard-header">
           <p className="leaderboard-header__eyebrow">Leaderboard</p>
           <h1>리더보드</h1>
-        {personal.value && <p>내 전체 순위 {personal.value.rank.toLocaleString()}위</p>}
+          {personal.value && (
+            <p className="leaderboard-header__personal-rank">
+              내 전체 순위 {personal.value.rank.toLocaleString()}위
+            </p>
+          )}
         {personal.error && <p role="status">개인 정보를 불러오지 못했습니다.</p>}
           <p>
             정답 문제 수와 점수를 기준으로 유저 순위를 확인하고, 티어와 문제 수로

@@ -6,7 +6,6 @@ export const tierGroups = [
   "Silver",
   "Gold",
   "Platinum",
-  "Emerald",
   "Diamond",
 ];
 
@@ -19,14 +18,11 @@ export const tierRankOptions = [
     tierGrades.map((grade) => `${group} ${grade}`),
   ),
   MASTER_TIER,
-  ...tierGrades.map((grade) => `Ruby ${grade}`),
-  "Unrated",
 ];
 
 export function createDefaultFilters() {
   return {
     keyword: "",
-    difficultyTier: "",
     tierMinIndex: "0",
     tierMaxIndex: String(tierRankOptions.length - 1),
     selectedTags: [],
@@ -56,16 +52,5 @@ export const statusOptions = [
 
 export function getTierRankIndex(tier) {
   const index = tierRankOptions.indexOf(tier);
-  return index === -1 ? 0 : index;
+  return index === -1 ? tierRankOptions.length : index;
 }
-
-export const difficultyTierOptions = [
-  { key: "", label: "전체" },
-  { key: "UNRATED", label: "미지정" },
-  { key: "BRONZE", label: "브론즈" },
-  { key: "SILVER", label: "실버" },
-  { key: "GOLD", label: "골드" },
-  { key: "PLATINUM", label: "플래티넘" },
-  { key: "DIAMOND", label: "다이아" },
-  { key: "RUBY", label: "루비" },
-];

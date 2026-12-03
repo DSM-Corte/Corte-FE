@@ -133,9 +133,8 @@ export async function getProblemList(options = {}) {
   const {
     serverCatalog,
     keyword = "",
-    difficultyTier = "",
     tierMinIndex = "0",
-    tierMaxIndex = String(tierRankOptions.length - 1),
+    tierMaxIndex,
     selectedTags = [],
     tagMode = "OR",
     status = "all",
@@ -149,7 +148,11 @@ export async function getProblemList(options = {}) {
   let problems = serverCatalog ?? await getWorkbookCatalogWithProgress();
 
   const query = new URLSearchParams({ size: String(pageSize), page: String(page - 1) });
-  if (difficultyTier) query.set("difficultyTier", difficultyTier);
+  const toDifficulty = (index) => tierRankOptions[index].toUpperCase().replace(" ", "_");
+  if (Number(tierMinIndex) > 0) query.set("difficultyMin", toDifficulty(tierMinIndex));
+  if (tierMaxIndex !== undefined) {
+    query.set("difficultyMax", toDifficulty(tierMaxIndex));
+  }
   query.set("solveStatus", { solved: "SOLVED", unsolved: "UNSOLVED" }[status] ?? "ALL");
   const simplePage = !keyword.trim() && selectedTags.length === 0 && !problemSetId
     && sortKey === "id" && sortDirection === "desc";
@@ -186,12 +189,7 @@ export async function getProblemList(options = {}) {
   const problemSetFilter = await getProblemSetFilter(problemSetId, problems);
 
   const filteredProblems = problems.filter((problem) => {
-    const tierIndex = getTierRankIndex(problem.tier);
-    const tierAllowed =
-      tierIndex >= Number(tierMinIndex) && tierIndex <= Number(tierMaxIndex);
-
     return (
-      tierAllowed &&
       (!problemSetFilter || problemSetFilter.has(Number(problem.id))) &&
       matchesKeyword(problem, keyword) &&
       matchesTags(problem, selectedTags, tagMode) &&

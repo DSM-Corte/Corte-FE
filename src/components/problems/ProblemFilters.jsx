@@ -1,7 +1,8 @@
 import Button from "../common/Button";
 import TagDropdown from "./TagDropdown";
 import { isAuthenticated } from "../../api/AuthApi";
-import { difficultyTierOptions, statusOptions } from "./problemListConfig";
+import TierRangeSlider from "./TierRangeSlider";
+import { statusOptions } from "./problemListConfig";
 
 function ProblemFilters({
   filters,
@@ -44,17 +45,8 @@ function ProblemFilters({
       </div>
 
       <section className="filter-section">
-        <label htmlFor="problem-difficulty-tier">난이도</label>
-        <select
-          id="problem-difficulty-tier"
-          className="problem-difficulty-select"
-          value={filters.difficultyTier}
-          onChange={(event) => updateFilter("difficultyTier", event.target.value)}
-        >
-          {difficultyTierOptions.map((option) => (
-            <option key={option.key} value={option.key}>{option.label}</option>
-          ))}
-        </select>
+        <h3>난이도</h3>
+        <TierRangeSlider filters={filters} updateFilter={updateFilter} />
       </section>
 
       <section className="filter-section">
@@ -89,7 +81,12 @@ function ProblemFilters({
 
       <section className="filter-section">
         <h3>내 해결 상태</h3>
-        {!isAuthenticated() && <p>로그인하면 내 해결 상태로 필터링할 수 있어요.</p>}
+        {!isAuthenticated() && (
+          <p>
+            로그인하면 내 해결 상태로
+            <span className="problem-filter__login-hint-line">필터링할 수 있어요.</span>
+          </p>
+        )}
         <div className="status-options">
           {statusOptions.map((statusOption) => (
             <Button

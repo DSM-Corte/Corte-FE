@@ -65,7 +65,13 @@ function ProblemListPage() {
           sortDirection={sortDirection}
           onSort={updateSort}
         />
-        {error ? <p role="alert">{error}</p> : loading ? <p role="status">문제를 불러오는 중입니다.</p> : <ProblemTable problems={problems} />}
+        {error ? (
+          <p role="alert">{error}</p>
+        ) : loading ? (
+          <p className="problem-list-loading" role="status">문제를 불러오는 중입니다.</p>
+        ) : (
+          <ProblemTable problems={problems} />
+        )}
         {!loading && !error && <ProblemPagination
           pagination={pagination}
           onPageChange={setCurrentPage}

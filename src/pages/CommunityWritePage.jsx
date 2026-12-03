@@ -135,13 +135,14 @@ function CommunityWritePage() {
   const [problemResults, setProblemResults] = useState([]);
   const [isSearchingProblems, setIsSearchingProblems] = useState(false);
   const [markdown, setMarkdown] = useState(isEditing ? "" : starterMarkdown);
-  const [viewMode, setViewMode] = useState("editor");
   const [message, setMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [isLoadingPost, setIsLoadingPost] = useState(isEditing);
   const [loadError, setLoadError] = useState("");
   const [activeSnippet, setActiveSnippet] = useState(null);
   const isProblemPostType = postType === "problem";
+  const canWrite = isEditing || !isProblemPostType || Boolean(relatedProblemId);
+  const searchKeyword = problemKeyword.trim();
 
   useEffect(() => {
     if (!editingPostId) {
@@ -191,7 +192,7 @@ function CommunityWritePage() {
   }, [editingPostId]);
 
   useEffect(() => {
-    if (!isProblemPostType) {
+    if (isEditing || !isProblemPostType || relatedProblem) {
       return;
     }
 
@@ -201,11 +202,11 @@ function CommunityWritePage() {
       setIsSearchingProblems(true);
 
       const nextProblemResults = await getProblemList({
-        keyword: problemKeyword,
+        keyword: searchKeyword,
         pageSize: 5,
         page: 1,
         sortKey: "id",
-        sortDirection: "asc",
+        sortDirection: searchKeyword ? "asc" : "desc",
       });
 
       if (!ignore) {
@@ -219,7 +220,7 @@ function CommunityWritePage() {
     return () => {
       ignore = true;
     };
-  }, [isProblemPostType, problemKeyword]);
+  }, [isEditing, isProblemPostType, relatedProblem, searchKeyword]);
 
   function readImageAsDataUrl(file) {
     return new Promise((resolve, reject) => {
@@ -448,6 +449,8 @@ function CommunityWritePage() {
   }
 
   async function handleSubmit() {
+    if (!canWrite) return;
+
     setIsSaving(true);
     setMessage("");
 
@@ -501,6 +504,7 @@ function CommunityWritePage() {
           <span>제목</span>
           <input
             value={title}
+            disabled={!canWrite}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="게시글 제목을 입력하세요."
           />
@@ -582,49 +586,51 @@ function CommunityWritePage() {
         </div>
         )}
 
-        <MarkdownToolbar
-          viewMode={viewMode}
-          onChangeViewMode={setViewMode}
-          onInsert={handleInsert}
-          onUploadImage={handleUploadImageClick}
-          onSubmit={handleSubmit}
-          isSaving={isSaving}
-          submitLabel={isEditing ? "수정하기" : "제출하기"}
-        />
-
-        <input
-          ref={imageInputRef}
-          className="community-image-input"
-          type="file"
-          accept="image/*"
-          multiple
-          onChange={handleImageUpload}
-          aria-label="이미지 업로드"
-        />
-
-        {message && <p className="community-write-message">{message}</p>}
-
-        <div
-          className={`community-editor-grid community-editor-grid--${viewMode}`}
-        >
-          <section className="community-editor-pane community-editor-pane--write">
-            <textarea
-              ref={textareaRef}
-              value={markdown}
-              onChange={handleMarkdownChange}
-              onKeyDown={handleMarkdownKeyDown}
-              spellCheck="false"
-              aria-label="마크다운 본문"
+        {canWrite ? (
+          <>
+            <MarkdownToolbar
+              onInsert={handleInsert}
+              onUploadImage={handleUploadImageClick}
+              onSubmit={handleSubmit}
+              isSaving={isSaving}
+              submitLabel={isEditing ? "수정하기" : "작성하기"}
             />
-          </section>
 
-          <section className="community-editor-pane community-editor-pane--preview">
-            <MarkdownPreview
-              markdown={markdown}
-              onRunSnippet={setActiveSnippet}
+            <input
+              ref={imageInputRef}
+              className="community-image-input"
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleImageUpload}
+              aria-label="이미지 업로드"
             />
-          </section>
-        </div>
+
+            {message && <p className="community-write-message">{message}</p>}
+
+            <div className="community-editor-grid">
+              <section className="community-editor-pane community-editor-pane--write">
+                <textarea
+                  ref={textareaRef}
+                  value={markdown}
+                  onChange={handleMarkdownChange}
+                  onKeyDown={handleMarkdownKeyDown}
+                  spellCheck="false"
+                  aria-label="마크다운 본문"
+                />
+              </section>
+
+              <section className="community-editor-pane community-editor-pane--preview">
+                <MarkdownPreview
+                  markdown={markdown}
+                  onRunSnippet={setActiveSnippet}
+                />
+              </section>
+            </div>
+          </>
+        ) : (
+          <p className="community-write-message">관련 문제를 선택하면 글을 작성할 수 있어요.</p>
+        )}
       </section>
 
       {activeSnippet && (

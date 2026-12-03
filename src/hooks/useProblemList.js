@@ -7,7 +7,7 @@ import {
 } from "../api/ProblemApi";
 import {
   createDefaultFilters,
-  difficultyTierOptions,
+  tierRankOptions,
   problemSortKeys,
 } from "../components/problems/problemListConfig";
 
@@ -23,7 +23,12 @@ function createInitialFilters(searchParams) {
   const nextFilters = createDefaultFilters();
 
   const difficultyTier = searchParams.get("difficultyTier") ?? searchParams.get("tier")?.split(" ")[0].toUpperCase() ?? "";
-  nextFilters.difficultyTier = difficultyTierOptions.some((option) => option.key === difficultyTier) ? difficultyTier : "";
+  const matchesGroup = (tier) => tier.split(" ")[0].toUpperCase() === difficultyTier;
+  const first = tierRankOptions.findIndex(matchesGroup);
+  if (first !== -1) {
+    nextFilters.tierMinIndex = String(first);
+    nextFilters.tierMaxIndex = String(tierRankOptions.findLastIndex(matchesGroup));
+  }
   nextFilters.keyword = searchParams.get("keyword") ?? "";
   nextFilters.problemSetId = searchParams.get("set") ?? "";
   nextFilters.selectedTags = getTagsFromSearchParams(searchParams);

@@ -23,6 +23,10 @@
   letter-spacing: 0;
 }
 
+.leaderboard-header__personal-rank {
+  margin-top: 10px;
+}
+
 .leaderboard-header p:last-child {
   max-width: 680px;
   margin: var(--space-sm) 0 var(--space-xl);

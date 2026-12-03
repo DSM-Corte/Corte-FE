@@ -36,7 +36,7 @@ function createEmptyForm() {
     title: "",
     category: "",
     tags: "",
-    difficulty: "UNRATED",
+    difficulty: "",
     timeLimitMs: "1000",
     memoryLimitMb: "256",
     languageMemoryLimits: {},
@@ -56,7 +56,7 @@ function toForm(problem) {
     title: problem.title,
     category: problem.category,
     tags: (problem.tags ?? []).join(", "),
-    difficulty: problem.difficulty ?? "UNRATED",
+    difficulty: PROBLEM_DIFFICULTIES.includes(problem.difficulty) ? problem.difficulty : "",
     timeLimitMs: String(problem.timeLimitMs),
     memoryLimitMb: String(problem.memoryLimitMb),
     languageMemoryLimits,
@@ -198,8 +198,9 @@ function AdminProblemEditPage() {
             </label>
             <label>
               난이도
-              <select className="input" value={form.difficulty}
+              <select className="input" value={form.difficulty} required
                 onChange={(event) => updateField("difficulty", event.target.value)}>
+                <option value="" disabled>난이도 선택</option>
                 {PROBLEM_DIFFICULTIES.map((difficulty) => (
                   <option value={difficulty} key={difficulty}>{formatDifficulty(difficulty)}</option>
                 ))}

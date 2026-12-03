@@ -12,7 +12,7 @@ const tierMarkerLabels = {
 };
 
 // 목록에 있는 티어 묶음(브론즈, 실버 …)마다 바로가기 표시를 만든다.
-// 묶음 범위는 목록에서 그 묶음이 처음·마지막으로 나오는 위치다. 이름표가 없는 묶음(루비, 미지정)은 만들지 않는다
+// 묶음 범위는 목록에서 그 묶음이 처음·마지막으로 나오는 위치다.
 function buildTierMarkers(options) {
   const groups = [];
 
