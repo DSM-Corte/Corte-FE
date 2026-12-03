@@ -37,7 +37,7 @@ function buildTierMarkers(options) {
   });
 }
 
-// options: 고를 수 있는 티어 목록. 리더보드는 회원 티어(Bronze 3 ~ Diamond 1)만 넘긴다
+// 리더보드는 문제 난이도 대신 회원 티어 목록을 넘긴다.
 function TierRangeSlider({ filters, updateFilter, options = tierRankOptions }) {
   const lastIndex = options.length - 1;
   const tierMarkers = buildTierMarkers(options);

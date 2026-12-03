@@ -4,11 +4,14 @@ export const DEFAULT_LEADERBOARD_PAGE_SIZE = 20;
 export const LEADERBOARD_PAGE_SIZE_OPTIONS = [10, 20, 50];
 export const LEADERBOARD_SOLVED_RANGE = { min: 0, max: 320, step: 5 };
 
-// 회원 티어는 Bronze 3 ~ Diamond 1 15단계다(백엔드 GET /api/users/me/tier와 같은 기준)
+// 회원 티어 순서는 백엔드 GET /api/users/me/tier와 같다.
 const memberTierGroups = ["Bronze", "Silver", "Gold", "Platinum", "Diamond"];
-export const LEADERBOARD_TIER_OPTIONS = memberTierGroups.flatMap((group) =>
-  ["3", "2", "1"].map((grade) => `${group} ${grade}`),
-);
+export const LEADERBOARD_TIER_OPTIONS = [
+  ...memberTierGroups.flatMap((group) =>
+    ["3", "2", "1"].map((grade) => `${group} ${grade}`),
+  ),
+  "Master",
+];
 
 // 화면 정렬 키 → 서버 sort 값. 티어는 점수로 정해지므로 점수로 정렬한다
 const serverSortKeys = {
