@@ -2736,6 +2736,13 @@ main.review-diff-page.review-diff-page .review-line-comment strong {
   font-size: 14px;
 }
 
+/* 리뷰 화면은 테마와 관계없이 어두워서 본문 글자색을 화면 변수로 고정한다 */
+main.review-diff-page.review-diff-page .review-line-comment p,
+main.review-diff-page.review-diff-page .review-line-comment .markdown-preview,
+main.review-diff-page.review-diff-page .review-line-comment .markdown-preview :is(h1, h2, h3, blockquote) {
+  color: var(--rv-text);
+}
+
 main.review-diff-page.review-diff-page .review-line-comment__header > span {
   display: inline-flex;
   gap: 6px;
