@@ -12,6 +12,9 @@ body {
   background: var(--color-canvas);
   color: var(--color-body);
   font-family: var(--font-body);
+  /* 한글 단어 중간에서 줄이 바뀌지 않게 하고 긴 영문·주소는 넘치지 않게 끊는다 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 button,
