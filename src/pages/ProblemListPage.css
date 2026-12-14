@@ -926,6 +926,8 @@
     display: inline-flex;
     gap: 6px;
     padding: 0 var(--space-md);
+    border-color: var(--color-hairline);
+    color: var(--color-body);
     font-size: var(--font-size-caption);
   }
 
