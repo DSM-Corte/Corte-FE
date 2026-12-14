@@ -26,6 +26,7 @@ import {
 import MarkdownPreview from "../components/community/MarkdownPreview";
 import ReplyReactions from "../components/ReplyReactions";
 import Button from "../components/common/Button";
+import { renderHighlightedCode } from "../components/common/highlightCode";
 import "./CodeReviewPage.css";
 
 const NOT_FOUND_CODES = ["R001"];
@@ -60,57 +61,6 @@ function createDiffRows(originalCode, suggestedCode) {
 
   return rows;
 }
-
-const keywordPatternByLanguage = {
-  python:
-    /\b(?:False|None|True|and|as|assert|async|await|break|class|continue|def|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|print|raise|return|try|while|with|yield)\b/,
-  javascript:
-    /\b(?:async|await|break|case|catch|class|const|continue|default|else|export|finally|for|from|function|if|import|let|new|null|return|switch|throw|try|undefined|var|while)\b/,
-};
-
-function getSyntaxTokenType(token, language) {
-  const keywordPattern =
-    keywordPatternByLanguage[language] ?? keywordPatternByLanguage.javascript;
-
-  if (/^\/\/|^#/.test(token)) {
-    return "comment";
-  }
-
-  if (/^["'`]/.test(token)) {
-    return "string";
-  }
-
-  if (/^\d/.test(token)) {
-    return "number";
-  }
-
-  if (keywordPattern.test(token)) {
-    return "keyword";
-  }
-
-  return "";
-}
-
-function renderHighlightedCode(line, language) {
-  const tokenPattern =
-    /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\/\/.*|#.*|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
-  const parts = String(line || " ").split(tokenPattern);
-
-  return parts.map((part, index) => {
-    if (!part) {
-      return null;
-    }
-
-    const tokenType = getSyntaxTokenType(part, language);
-
-    return (
-      <span className={tokenType ? `syntax-token syntax-token--${tokenType}` : ""} key={index}>
-        {part}
-      </span>
-    );
-  });
-}
-
 
 function redirectIfExpired(error, navigate, id) {
   if (error.status !== 401) {

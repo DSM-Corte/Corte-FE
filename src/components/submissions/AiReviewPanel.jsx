@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { createAiReview, getAiReview } from "../../api/AiReviewApi";
+import { renderHighlightedCode } from "../common/highlightCode";
 
 const ERROR_MESSAGES = {
   I002: "이미 AI 리뷰가 만들어졌습니다. 새로고침해 주세요.",
@@ -12,7 +13,13 @@ function getErrorMessage(error) {
   return ERROR_MESSAGES[error.code] ?? error.message;
 }
 
-function AiReviewPanel({ submissionId, onReviewChange }) {
+function AiReviewPanel({
+  submissionId,
+  highlightLanguage,
+  activeLine,
+  onSelectLine,
+  onReviewChange,
+}) {
   const [review, setReview] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
@@ -67,46 +74,84 @@ function AiReviewPanel({ submissionId, onReviewChange }) {
     }
   }
 
+  const comments = review?.comments ?? [];
+
   return (
-    <article className="submission-detail__metric-card ai-review">
-      <span>AI 리뷰</span>
+    <article className="submission-detail__card ai-review">
+      <div className="submission-detail__card-head">
+        <h3>
+          <span className="ai-review__mark" aria-hidden="true">
+            ✦
+          </span>{" "}
+          AI 코드 리뷰
+        </h3>
+      </div>
 
-      {isLoading && <p className="ai-review__hint">불러오는 중입니다.</p>}
+      <div className="ai-review__content">
+        {isLoading && <p className="ai-review__hint">불러오는 중입니다.</p>}
 
-      {!isLoading && !review && (
-        <button
-          type="button"
-          className="ai-review__button"
-          onClick={handleCreate}
-          disabled={isCreating}
-        >
-          {isCreating ? "AI가 코드를 읽는 중입니다..." : "AI 리뷰 받기"}
-        </button>
-      )}
+        {!isLoading && !review && (
+          <div className="ai-review__empty">
+            <p>AI가 제출한 코드를 읽고 총평, 개선 제안, 줄 코멘트를 남겨 줍니다.</p>
+            <button
+              type="button"
+              className="ai-review__button"
+              onClick={handleCreate}
+              disabled={isCreating}
+            >
+              {isCreating ? "AI가 코드를 읽는 중입니다..." : "AI 리뷰 받기"}
+            </button>
+          </div>
+        )}
 
-      {error && (
-        <p className="ai-review__error" role="alert">
-          {error}
-        </p>
-      )}
+        {error && (
+          <p className="ai-review__error" role="alert">
+            {error}
+          </p>
+        )}
 
-      {review && (
-        <div className="ai-review__body">
-          <p className="ai-review__summary">{review.summary}</p>
-
-          {review.suggestion && (
-            <section className="ai-review__suggestion">
-              <strong>{review.suggestion.title}</strong>
-              <p>{review.suggestion.description}</p>
-              {review.suggestion.code && <pre>{review.suggestion.code}</pre>}
+        {review && (
+          <>
+            <section className="ai-review__box">
+              <span className="ai-review__chip">총평</span>
+              <p>{review.summary}</p>
             </section>
-          )}
 
-          <small>
-            {review.comments?.length ?? 0}개의 줄 코멘트는 코드 아래에 표시됩니다.
-          </small>
-        </div>
-      )}
+            {review.suggestion && (
+              <section className="ai-review__box">
+                <small>개선 제안</small>
+                <strong>{review.suggestion.title}</strong>
+                <p>{review.suggestion.description}</p>
+                {review.suggestion.code && (
+                  <pre>
+                    {review.suggestion.code.split("\n").map((line, index) => (
+                      <div key={index}>{renderHighlightedCode(line || " ", highlightLanguage)}</div>
+                    ))}
+                  </pre>
+                )}
+              </section>
+            )}
+
+            {comments.length > 0 && (
+              <section className="ai-review__comments">
+                <small>줄 코멘트</small>
+                {comments.map((comment, index) => (
+                  <button
+                    type="button"
+                    key={index}
+                    className={activeLine === comment.line ? "is-active" : ""}
+                    aria-pressed={activeLine === comment.line}
+                    onClick={() => onSelectLine(comment.line)}
+                  >
+                    <span className="ai-review__chip">{comment.line}행</span>
+                    <span>{comment.body}</span>
+                  </button>
+                ))}
+              </section>
+            )}
+          </>
+        )}
+      </div>
     </article>
   );
 }
