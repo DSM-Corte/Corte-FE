@@ -104,6 +104,14 @@ function AiReviewPanel({
           </div>
         )}
 
+        {isCreating && (
+          <div className="ai-review__skeleton" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+        )}
+
         {error && (
           <p className="ai-review__error" role="alert">
             {error}

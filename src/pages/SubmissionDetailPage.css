@@ -349,3 +349,70 @@
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* 리뷰가 한 번에 튀어나오지 않고 총평, 개선 제안, 줄 코멘트 순서로 올라온다 */
+@keyframes ai-review-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes ai-review-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.ai-review__box,
+.ai-review__comments,
+.ai-review__line-comment {
+  animation: ai-review-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.ai-review__box + .ai-review__box {
+  animation-delay: 0.15s;
+}
+
+.ai-review__comments {
+  animation-delay: 0.3s;
+}
+
+.ai-review__line-comment {
+  animation-delay: 0.4s;
+}
+
+.submission-detail__code-line {
+  transition: background-color 0.25s, border-color 0.25s;
+}
+
+.ai-review__skeleton {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.ai-review__skeleton span {
+  height: 72px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--color-divider-soft) 30%,
+    color-mix(in srgb, var(--color-primary) 12%, var(--color-canvas)) 50%,
+    var(--color-divider-soft) 70%
+  );
+  background-size: 200% 100%;
+  animation: ai-review-shimmer 1.4s linear infinite;
+}
+
+.ai-review__skeleton span:nth-child(2) {
+  height: 160px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-review__box,
+  .ai-review__comments,
+  .ai-review__line-comment,
+  .ai-review__skeleton span {
+    animation: none;
+  }
+}
