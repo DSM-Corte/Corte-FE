@@ -52,7 +52,7 @@
   max-width: 760px;
   margin: 0;
   color: var(--color-ink);
-  font-size: clamp(38px, 6vw, var(--font-size-hero));
+  font-size: var(--font-size-display-lg);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
   letter-spacing: 0;
