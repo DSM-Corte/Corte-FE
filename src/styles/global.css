@@ -74,6 +74,7 @@ a {
   font-size: var(--font-size-fine);
   font-weight: var(--font-weight-regular);
   letter-spacing: -0.12px;
+  white-space: nowrap;
 }
 
 .header__link--active,
@@ -87,7 +88,8 @@ a {
 }
 
 .header__icon-link,
-.header__theme-button {
+.header__theme-button,
+.header__menu-button {
   width: 24px;
   height: 24px;
   display: inline-flex;
@@ -110,7 +112,8 @@ a {
 }
 
 .header__icon-link:hover,
-.header__theme-button:hover {
+.header__theme-button:hover,
+.header__menu-button:hover {
   color: rgba(255, 255, 255, 0.78);
 }
 
@@ -157,6 +160,12 @@ a {
   color-scheme: dark;
 }
 
+/* 메뉴 버튼과 메뉴 안 로그아웃은 좁은 화면에서만 보인다 */
+.header__menu-button,
+.header__nav-logout {
+  display: none;
+}
+
 .header__logout-button:hover {
   border-color: rgba(255, 255, 255, 0.34);
   background: rgba(255, 255, 255, 0.08);
@@ -172,11 +181,50 @@ a {
     margin-right: 22px;
   }
 
+  .header__menu-button {
+    display: inline-flex;
+  }
+
   .header__nav {
-    gap: 16px;
+    position: absolute;
+    top: var(--global-nav-height);
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 4px 14px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--color-surface-black);
+  }
+
+  .header__nav--open {
+    display: flex;
+  }
+
+  .header__link {
+    height: 46px;
+    font-size: var(--font-size-caption);
+  }
+
+  .header__nav-logout {
+    display: block;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    background: transparent;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: var(--font-size-caption);
+    text-align: left;
   }
 
   .header__logout-button {
     display: none;
+  }
+
+  :root[data-theme="dark"] .header__nav {
+    background: rgb(2, 6, 23);
   }
 }

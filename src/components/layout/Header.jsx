@@ -6,11 +6,18 @@ import Logo from "../common/Logo";
 function Header({ theme = "light", onToggleTheme }) {
   const navigate = useNavigate();
   const [isLoggedIn, setIsLoggedIn] = useState(() => isAuthenticated());
+  // 좁은 화면에서 메뉴 버튼으로 여닫는 메뉴 상태
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const userLink = isLoggedIn ? "/mypage" : "/login";
   const userLabel = isLoggedIn ? "마이페이지" : "로그인";
   const isDarkTheme = theme === "dark";
 
+  function closeMenu() {
+    setIsMenuOpen(false);
+  }
+
   async function handleLogout() {
+    closeMenu();
     await logout();
     setIsLoggedIn(false);
     navigate("/", { replace: true });
@@ -23,7 +30,11 @@ function Header({ theme = "light", onToggleTheme }) {
           <Logo size="small" />
         </Link>
 
-        <nav className="header__nav">
+        <nav
+          id="header-nav"
+          className={`header__nav ${isMenuOpen ? "header__nav--open" : ""}`.trim()}
+          onClick={closeMenu}
+        >
           <NavLink
             to="/problems"
             className={({ isActive }) =>
@@ -74,6 +85,15 @@ function Header({ theme = "light", onToggleTheme }) {
               관리자
             </NavLink>
           )}
+          {isLoggedIn && (
+            <button
+              type="button"
+              className="header__nav-logout"
+              onClick={handleLogout}
+            >
+              로그아웃
+            </button>
+          )}
         </nav>
 
         <div className="header__auth">
@@ -120,6 +140,27 @@ function Header({ theme = "light", onToggleTheme }) {
               로그아웃
             </button>
           )}
+          <button
+            type="button"
+            className="header__menu-button"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label={isMenuOpen ? "메뉴 닫기" : "메뉴 열기"}
+            aria-expanded={isMenuOpen}
+            aria-controls="header-nav"
+          >
+            <svg
+              aria-hidden="true"
+              className="header__icon"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              {isMenuOpen ? (
+                <path d="M6 6l12 12M18 6L6 18" />
+              ) : (
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              )}
+            </svg>
+          </button>
         </div>
       </div>
     </header>
