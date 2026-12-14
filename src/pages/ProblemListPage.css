@@ -80,6 +80,11 @@
   line-height: 1;
 }
 
+/* 접힌 필터 버튼의 글자는 좁은 화면에서만 보인다 */
+.problem-filter__expand-label {
+  display: none;
+}
+
 .problem-filter__expand:hover {
   border-color: var(--color-primary);
   color: var(--color-primary);
@@ -916,9 +921,16 @@
   }
 
   .problem-filter__expand {
-    width: 40px;
+    width: auto;
     height: 40px;
     display: inline-flex;
+    gap: 6px;
+    padding: 0 var(--space-md);
+    font-size: var(--font-size-caption);
+  }
+
+  .problem-filter__expand-label {
+    display: inline;
   }
 
   .problem-content {

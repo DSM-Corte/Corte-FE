@@ -61,7 +61,7 @@
 
 .leaderboard-table {
   margin-top: var(--space-lg);
-  overflow: hidden;
+  overflow-x: auto;
   border: 1px solid var(--color-divider-soft);
   border-radius: var(--radius-md);
   background: var(--color-canvas);
@@ -69,9 +69,11 @@
 
 .leaderboard-table__row {
   display: grid;
+  /* 화면 폭에 맞춰 줄어들고 너무 좁으면 표 안에서 가로로 스크롤한다 */
   grid-template-columns:
-    88px minmax(160px, 1fr) minmax(160px, 210px)
-    150px 130px 120px 110px;
+    64px minmax(120px, 1.4fr) minmax(130px, 1.1fr)
+    repeat(4, minmax(76px, 0.8fr));
+  min-width: 700px;
   align-items: center;
   min-height: 64px;
   padding: 0 var(--space-lg);
@@ -171,16 +173,6 @@
 
 .leaderboard-filter .range-inputs input {
   font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 1180px) {
-  .leaderboard-table {
-    overflow-x: auto;
-  }
-
-  .leaderboard-table__row {
-    min-width: 1040px;
-  }
 }
 
 @media (max-width: 760px) {
