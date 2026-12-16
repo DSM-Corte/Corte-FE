@@ -1,16 +1,7 @@
+import { getVisiblePages } from "../../utils/getVisiblePages";
 import "./Pagination.css";
 
 // 지금 페이지를 가운데에 두고 최대 5개 번호를 보여준다
-function getVisiblePages(currentPage, totalPages) {
-  const pageCount = Math.min(5, totalPages);
-  const startPage = Math.min(
-    Math.max(currentPage - Math.floor(pageCount / 2), 1),
-    Math.max(totalPages - pageCount + 1, 1),
-  );
-
-  return Array.from({ length: pageCount }, (_, index) => startPage + index);
-}
-
 // 여러 목록 화면이 같이 쓰는 페이지 이동 버튼
 // currentPage는 1부터 센다. 서버가 0부터 세면 호출하는 쪽에서 1을 더해서 넘긴다
 function Pagination({ currentPage, totalPages, onPageChange, label = "페이지 이동" }) {
