@@ -132,6 +132,24 @@ function isMine(item, currentUserId) {
 function ReplyList({ replies, currentUserId, disabled, onUpdate, onDelete, requestId, onMutate, parentAuthorId }) {
   const [editingId, setEditingId] = useState(null);
   const [draft, setDraft] = useState("");
+  // 요청이 끝나기 전까지 같은 답글의 버튼을 다시 누르지 못하게 한다
+  const [busyId, setBusyId] = useState(null);
+
+  async function saveReply(replyId) {
+    setBusyId(replyId);
+    const saved = await onUpdate(replyId, draft);
+    setBusyId(null);
+
+    if (saved) {
+      setEditingId(null);
+    }
+  }
+
+  async function removeReply(replyId) {
+    setBusyId(replyId);
+    await onDelete(replyId);
+    setBusyId(null);
+  }
 
   return replies.map((reply) => (
     <div className="review-line-comment__reply" key={reply.id}>
@@ -139,20 +157,28 @@ function ReplyList({ replies, currentUserId, disabled, onUpdate, onDelete, reque
       <ReplyReactions parentAuthorId={parentAuthorId} requestId={requestId} reply={reply} currentUserId={currentUserId} closed={disabled} onMutate={onMutate} />
       {editingId === reply.id ? (
         <>
-          <textarea value={draft} onChange={(event) => setDraft(event.target.value)} />
+          <textarea
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            aria-label="답글 수정 내용"
+          />
           <div>
             <Button
               type="button"
               size="small"
-              onClick={async () => {
-                if (await onUpdate(reply.id, draft)) {
-                  setEditingId(null);
-                }
-              }}
+              loading={busyId === reply.id}
+              disabled={!draft.trim()}
+              onClick={() => saveReply(reply.id)}
             >
               저장
             </Button>
-            <Button type="button" variant="pearl" size="small" onClick={() => setEditingId(null)}>
+            <Button
+              type="button"
+              variant="pearl"
+              size="small"
+              disabled={busyId === reply.id}
+              onClick={() => setEditingId(null)}
+            >
               취소
             </Button>
           </div>
@@ -171,7 +197,11 @@ function ReplyList({ replies, currentUserId, disabled, onUpdate, onDelete, reque
               >
                 수정
               </button>
-              <button type="button" onClick={() => onDelete(reply.id)}>
+              <button
+                type="button"
+                disabled={busyId === reply.id}
+                onClick={() => removeReply(reply.id)}
+              >
                 삭제
               </button>
             </div>
@@ -197,28 +227,48 @@ function CommentCard({
   requestId,
   onMutate,
   onApply,
+  isApplying,
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(item.content);
   const [suggestionDraft, setSuggestionDraft] = useState(item.suggestedCode ?? "");
   const [replyDraft, setReplyDraft] = useState("");
   const [isReplying, setIsReplying] = useState(false);
+  // 수정 저장·삭제·답글 요청이 진행 중인지. 끝나기 전에는 버튼을 다시 누를 수 없다
+  const [busyAction, setBusyAction] = useState("");
 
   async function saveEdit() {
+    setBusyAction("edit");
     const saved = await onUpdate(
       item.id,
       isLine ? { content: draft, suggestedCode: suggestionDraft } : draft,
     );
+    setBusyAction("");
 
     if (saved) {
       setIsEditing(false);
     }
   }
 
+  async function removeItem() {
+    setBusyAction("delete");
+    await onDelete(item.id);
+    setBusyAction("");
+  }
+
   async function submitReply(event) {
     event.preventDefault();
 
-    if (await onReply(item.id, replyDraft)) {
+    if (busyAction) {
+      return;
+    }
+
+    setBusyAction("reply");
+    const saved = await onReply(item.id, replyDraft);
+    setBusyAction("");
+
+    // 실패하면 입력한 답글을 그대로 둔다
+    if (saved) {
       setReplyDraft("");
       setIsReplying(false);
     }
@@ -233,7 +283,7 @@ function CommentCard({
             <button type="button" onClick={() => setIsEditing(true)}>
               수정
             </button>
-            <button type="button" onClick={() => onDelete(item.id)}>
+            <button type="button" disabled={busyAction === "delete"} onClick={removeItem}>
               삭제
             </button>
           </span>
@@ -242,18 +292,35 @@ function CommentCard({
 
       {isEditing ? (
         <div className="review-line-comment__body">
-          <textarea value={draft} onChange={(event) => setDraft(event.target.value)} />
+          <textarea
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            aria-label={isLine ? "코멘트 수정 내용" : "댓글 수정 내용"}
+          />
           {isLine && (
             <textarea
               value={suggestionDraft}
               onChange={(event) => setSuggestionDraft(event.target.value)}
               placeholder="이 줄을 대체할 제안 코드 (선택)"
+              aria-label="제안 코드 수정 (선택)"
             />
           )}
-          <Button type="button" size="small" onClick={saveEdit}>
+          <Button
+            type="button"
+            size="small"
+            loading={busyAction === "edit"}
+            disabled={!draft.trim()}
+            onClick={saveEdit}
+          >
             저장
           </Button>
-          <Button type="button" variant="pearl" size="small" onClick={() => setIsEditing(false)}>
+          <Button
+            type="button"
+            variant="pearl"
+            size="small"
+            disabled={busyAction === "edit"}
+            onClick={() => setIsEditing(false)}
+          >
             취소
           </Button>
         </div>
@@ -270,6 +337,7 @@ function CommentCard({
                   type="button"
                   variant="pearl"
                   size="small"
+                  loading={isApplying}
                   onClick={() => onApply(item.id)}
                 >
                   이 제안 적용해보기
@@ -298,12 +366,24 @@ function CommentCard({
               value={replyDraft}
               onChange={(event) => setReplyDraft(event.target.value)}
               placeholder="답글을 입력하세요"
+              aria-label="답글 내용"
               autoFocus
             />
-            <Button type="submit" size="small">
+            <Button
+              type="submit"
+              size="small"
+              loading={busyAction === "reply"}
+              disabled={!replyDraft.trim()}
+            >
               답글
             </Button>
-            <Button type="button" variant="pearl" size="small" onClick={() => setIsReplying(false)}>
+            <Button
+              type="button"
+              variant="pearl"
+              size="small"
+              disabled={busyAction === "reply"}
+              onClick={() => setIsReplying(false)}
+            >
               취소
             </Button>
           </form>
@@ -325,7 +405,11 @@ function CodeReviewDetailPage() {
   const [comments, setComments] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-  const [message, setMessage] = useState("");
+  // 404가 아닌 불러오기 실패(네트워크, 서버 오류)는 다시 시도할 수 있게 따로 둔다
+  const [loadError, setLoadError] = useState("");
+  const [reloadCount, setReloadCount] = useState(0);
+  // 화면 위쪽에 고정해서 보여줄 알림. type은 "error" 또는 "info"
+  const [notice, setNotice] = useState(null);
   const [activeLine, setActiveLine] = useState(null);
   const [lineContent, setLineContent] = useState("");
   const [lineSuggestion, setLineSuggestion] = useState("");
@@ -335,13 +419,25 @@ function CodeReviewDetailPage() {
   const [stdin, setStdin] = useState("");
   const [runResult, setRunResult] = useState(null);
   const [isRunning, setIsRunning] = useState(false);
+  const [isSavingLine, setIsSavingLine] = useState(false);
+  const [isSavingComment, setIsSavingComment] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+  const [applyingId, setApplyingId] = useState(null);
 
   const isClosed = Boolean(review?.closed);
   const isRequester = review ? isMine({ authorId: review.requesterId }, currentUserId) : false;
 
+  function showError(text) {
+    setNotice({ type: "error", text });
+  }
+
+  function showInfo(text) {
+    setNotice({ type: "info", text });
+  }
+
   function handleError(error) {
     if (!redirectIfExpired(error, navigate, id)) {
-      setMessage(error.message);
+      showError(error.message);
     }
   }
 
@@ -361,6 +457,7 @@ function CodeReviewDetailPage() {
     async function fetchReview() {
       setIsLoading(true);
       setNotFound(false);
+      setLoadError("");
       setApplied(null);
 
       try {
@@ -384,10 +481,8 @@ function CodeReviewDetailPage() {
 
         if (error.status === 404 || NOT_FOUND_CODES.includes(error.code)) {
           setNotFound(true);
-        } else {
-          if (!redirectIfExpired(error, navigate, id)) {
-            setMessage(error.message);
-          }
+        } else if (!redirectIfExpired(error, navigate, id)) {
+          setLoadError(error.message || "코드 리뷰를 불러오지 못했습니다.");
         }
       } finally {
         if (!ignore) {
@@ -401,7 +496,7 @@ function CodeReviewDetailPage() {
     return () => {
       ignore = true;
     };
-  }, [id, navigate]);
+  }, [id, navigate, reloadCount]);
 
   const codeLines = useMemo(() => {
     const lines = String(review?.code ?? "").split("\n");
@@ -423,7 +518,7 @@ function CodeReviewDetailPage() {
 
   // 모든 변경은 같은 형태로 실행하고 성공하면 목록을 다시 불러온다
   async function mutate(action) {
-    setMessage("");
+    setNotice(null);
 
     try {
       await action();
@@ -437,12 +532,12 @@ function CodeReviewDetailPage() {
 
   function openLineComment(lineNumber) {
     if (isClosed) {
-      setMessage("닫힌 리뷰에는 새 코멘트를 추가할 수 없습니다.");
+      showInfo("닫힌 리뷰에는 새 코멘트를 추가할 수 없습니다.");
       return;
     }
 
     if (isRequester) {
-      setMessage("요청자는 코멘트를 작성할 수 없습니다. 답글로 이야기를 이어가세요.");
+      showInfo("요청자는 코멘트를 작성할 수 없습니다. 답글로 이야기를 이어가세요.");
       return;
     }
 
@@ -450,7 +545,7 @@ function CodeReviewDetailPage() {
     setLineContent("");
     setLineSuggestion("");
     setLineViewMode("editor");
-    setMessage("");
+    setNotice(null);
   }
 
   function closeLineComment() {
@@ -460,6 +555,11 @@ function CodeReviewDetailPage() {
   async function handleAddLineComment(event) {
     event.preventDefault();
 
+    if (isSavingLine) {
+      return;
+    }
+
+    setIsSavingLine(true);
     const saved = await mutate(() =>
       createLineComment(id, {
         lineNumber: activeLine,
@@ -467,7 +567,9 @@ function CodeReviewDetailPage() {
         suggestedCode: lineSuggestion,
       }),
     );
+    setIsSavingLine(false);
 
+    // 실패하면 폼과 입력한 내용을 그대로 둔다
     if (saved) {
       closeLineComment();
     }
@@ -476,7 +578,15 @@ function CodeReviewDetailPage() {
   async function handleAddComment(event) {
     event.preventDefault();
 
-    if (await mutate(() => createComment(id, commentContent))) {
+    if (isSavingComment) {
+      return;
+    }
+
+    setIsSavingComment(true);
+    const saved = await mutate(() => createComment(id, commentContent));
+    setIsSavingComment(false);
+
+    if (saved) {
       setCommentContent("");
     }
   }
@@ -486,20 +596,28 @@ function CodeReviewDetailPage() {
       return;
     }
 
-    setMessage("");
+    setNotice(null);
+    setIsClosing(true);
 
     try {
       await closeReviewRequest(id);
       setReview({ ...review, closed: true });
       closeLineComment();
-      setMessage("리뷰를 닫았습니다.");
+      showInfo("리뷰를 닫았습니다.");
     } catch (error) {
       handleError(error);
+    } finally {
+      setIsClosing(false);
     }
   }
 
   async function handleApply(commentId) {
-    setMessage("");
+    if (applyingId) {
+      return;
+    }
+
+    setNotice(null);
+    setApplyingId(commentId);
 
     try {
       const code = await applyLineComment(id, commentId);
@@ -507,6 +625,8 @@ function CodeReviewDetailPage() {
       setRunResult(null);
     } catch (error) {
       handleError(error);
+    } finally {
+      setApplyingId(null);
     }
   }
 
@@ -518,7 +638,7 @@ function CodeReviewDetailPage() {
 
     setIsRunning(true);
     setRunResult(null);
-    setMessage("");
+    setNotice(null);
 
     try {
       const execution = await createExecution({
@@ -558,6 +678,7 @@ function CodeReviewDetailPage() {
         onReplyUpdate={(replyId, content) => mutate(() => updateReply(id, replyId, content))}
         onReplyDelete={(replyId) => mutate(() => deleteReply(id, replyId))}
         onApply={handleApply}
+        isApplying={applyingId === item.id}
       />
     ));
   }
@@ -566,11 +687,40 @@ function CodeReviewDetailPage() {
     return <main className="code-review-state">코드 리뷰를 불러오는 중입니다.</main>;
   }
 
-  if (notFound || !review) {
+  if (notFound) {
     return (
-      <main className="code-review-state">
-        <p>코드 리뷰를 찾을 수 없습니다.</p>
-        <Link to="/code-review">코드 리뷰 목록으로 돌아가기</Link>
+      <main className="code-review-page">
+        <section className="code-review-create-shell code-review-create-shell--empty">
+          <div className="code-review-empty-card">
+            <h1>코드 리뷰를 찾을 수 없습니다</h1>
+            <p>삭제되었거나 볼 수 없는 리뷰입니다.</p>
+            <div className="code-review-empty-card__actions">
+              <Link to="/code-review" className="code-review-empty-card__primary">
+                코드 리뷰 목록으로
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  // 404가 아닌 실패는 다시 시도할 수 있게 한다
+  if (!review) {
+    return (
+      <main className="code-review-page">
+        <section className="code-review-create-shell code-review-create-shell--empty">
+          <div className="code-review-empty-card">
+            <h1>코드 리뷰를 불러오지 못했습니다</h1>
+            <p role="alert">{loadError || "잠시 후 다시 시도해 주세요."}</p>
+            <div className="code-review-empty-card__actions">
+              <Button type="button" size="small" onClick={() => setReloadCount(reloadCount + 1)}>
+                다시 시도
+              </Button>
+              <Link to="/code-review">코드 리뷰 목록으로</Link>
+            </div>
+          </div>
+        </section>
       </main>
     );
   }
@@ -581,7 +731,7 @@ function CodeReviewDetailPage() {
     <main className="code-review-detail-page review-diff-page">
       <header className="review-diff-header">
         <div className="review-diff-header__left">
-          <Link to="/code-review" className="review-diff-header__back">
+          <Link to="/code-review" className="review-diff-header__back" aria-label="코드 리뷰 목록으로">
             ‹
           </Link>
           <div>
@@ -597,12 +747,24 @@ function CodeReviewDetailPage() {
             {isClosed ? "닫힘" : "열림"}
           </span>
           {isRequester && !isClosed && (
-            <Button type="button" variant="pearl" size="small" onClick={handleClose}>
+            <Button type="button" variant="pearl" size="small" loading={isClosing} onClick={handleClose}>
               리뷰 닫기
             </Button>
           )}
         </div>
       </header>
+
+      {notice && (
+        <div
+          className={`review-notice review-notice--${notice.type}`}
+          role={notice.type === "error" ? "alert" : "status"}
+        >
+          <span>{notice.text}</span>
+          <button type="button" aria-label="알림 닫기" onClick={() => setNotice(null)}>
+            ×
+          </button>
+        </div>
+      )}
 
       {isClosed && (
         <section className="review-closed-banner" aria-label="닫힌 코드 리뷰">
@@ -615,7 +777,7 @@ function CodeReviewDetailPage() {
         <article className="review-diff-file">
           <div className="review-diff-file__bar">
             <div className="review-diff-file__path">
-              <strong>solution</strong>
+              <strong>제출 코드</strong>
             </div>
             <div className="review-diff-file__meta">
               <span>{getLanguageLabel(review.language)}</span>
@@ -642,7 +804,7 @@ function CodeReviewDetailPage() {
                     <button
                       type="button"
                       className="review-line-add-button"
-                      aria-label={`Line ${lineNumber}에 코멘트 추가`}
+                      aria-label={`${lineNumber}번째 줄에 코멘트 추가`}
                       disabled={isClosed || isRequester}
                       onClick={(event) => {
                         event.stopPropagation();
@@ -687,12 +849,14 @@ function CodeReviewDetailPage() {
                             value={lineContent}
                             onChange={(event) => setLineContent(event.target.value)}
                             placeholder="마크다운으로 코멘트를 입력하세요"
+                            aria-label={`${lineNumber}번째 줄 코멘트 내용`}
                             autoFocus
                           />
                           <textarea
                             value={lineSuggestion}
                             onChange={(event) => setLineSuggestion(event.target.value)}
                             placeholder="이 줄을 대체할 제안 코드 (선택)"
+                            aria-label="제안 코드 (선택)"
                           />
                         </>
                       ) : (
@@ -702,10 +866,21 @@ function CodeReviewDetailPage() {
                       )}
                       <div className="review-inline-comment-form__footer">
                         <div>
-                          <Button type="button" variant="pearl" size="small" onClick={closeLineComment}>
+                          <Button
+                            type="button"
+                            variant="pearl"
+                            size="small"
+                            disabled={isSavingLine}
+                            onClick={closeLineComment}
+                          >
                             취소
                           </Button>
-                          <Button type="submit" size="small" disabled={!lineContent.trim()}>
+                          <Button
+                            type="submit"
+                            size="small"
+                            loading={isSavingLine}
+                            disabled={!lineContent.trim()}
+                          >
                             코멘트
                           </Button>
                         </div>
@@ -732,7 +907,7 @@ function CodeReviewDetailPage() {
         <section className="review-suggestion-section review-suggestion-section--full">
           <div className="review-section-heading">
             <div>
-              <p>Applied</p>
+              <p>적용 결과</p>
               <h2>제안을 적용한 코드</h2>
             </div>
             <Button type="button" variant="pearl" size="small" onClick={() => setApplied(null)}>
@@ -774,7 +949,7 @@ function CodeReviewDetailPage() {
       <section className="review-suggestion-section review-suggestion-section--full">
         <div className="review-section-heading">
           <div>
-            <p>Comments</p>
+            <p>댓글</p>
             <h2>전체 댓글</h2>
           </div>
         </div>
@@ -788,14 +963,19 @@ function CodeReviewDetailPage() {
               value={commentContent}
               onChange={(event) => setCommentContent(event.target.value)}
               placeholder="전체적인 리뷰를 마크다운으로 남겨보세요"
+              aria-label="전체 댓글 내용"
             />
-            <Button type="submit" size="small" disabled={!commentContent.trim()}>
+            <Button
+              type="submit"
+              size="small"
+              loading={isSavingComment}
+              disabled={!commentContent.trim()}
+            >
               댓글 작성
             </Button>
           </form>
         )}
 
-        {message && <p className="code-review-message">{message}</p>}
       </section>
     </main>
   );
