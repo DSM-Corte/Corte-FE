@@ -31,6 +31,7 @@ import AdminProblemEditPage from "./pages/admin/AdminProblemEditPage";
 import AdminProblemListPage from "./pages/admin/AdminProblemListPage";
 import AdminWorkbookDetailPage from "./pages/admin/AdminWorkbookDetailPage";
 import AdminWorkbookListPage from "./pages/admin/AdminWorkbookListPage";
+import AdminUserListPage from "./pages/admin/AdminUserListPage";
 import "./styles/dark-overrides.css";
 
 const THEME_STORAGE_KEY = "cotre_theme";
@@ -284,6 +285,7 @@ function AppRoutes({ theme, accent, decor, onChangeDecor, onToggleTheme, onChang
           <Route path="workbooks" element={<AdminWorkbookListPage />} />
           <Route path="workbooks/:id" element={<AdminWorkbookDetailPage />} />
           <Route path="github" element={<AdminGithubPage />} />
+          <Route path="users" element={<AdminUserListPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
