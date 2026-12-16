@@ -2033,7 +2033,8 @@
   color: #f0f6fc;
 }
 
-:root[data-theme="dark"] .review-diff-page .review-diff-line-block .review-line-comment p {
+:root[data-theme="dark"] .review-diff-page .review-diff-line-block .review-line-comment p,
+:root[data-theme="dark"] .review-diff-page .review-suggestion-section--full .review-line-comment p {
   color: #c9d1d9;
 }
 
