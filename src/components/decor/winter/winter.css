@@ -1,0 +1,494 @@
+/* 겨울 꾸미기 테마. 모든 규칙은 :root[data-decor="winter"] 아래에 둔다 */
+
+/* ===== 헤더: 아래쪽에 은은한 겨울빛 ===== */
+:root[data-decor="winter"] .header {
+  box-shadow: 0 10px 28px -18px rgba(147, 197, 253, 0.7);
+}
+
+/* ===== 헤더 아래 전구 줄 ===== */
+:root[data-decor="winter"] .winter-lights {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 24px;
+  overflow: hidden;
+  pointer-events: none;
+  /* 전구 사이로 처진 전선. 80px마다 한 번씩 처진다 */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='24'%3E%3Cpath d='M0 1 Q40 15 80 1' fill='none' stroke='%23475569' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 80px 24px;
+}
+
+:root[data-decor="winter"] .winter-lights__bulb {
+  position: absolute;
+  top: 9px;
+  width: 7px;
+  height: 11px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--bulb-color);
+  box-shadow:
+    0 0 6px 1px var(--bulb-color),
+    0 0 14px 2px var(--bulb-glow);
+  transform: translateX(-50%);
+  animation: winter-twinkle 1.8s ease-in-out infinite alternate;
+}
+
+/* 전구 꼭지 */
+:root[data-decor="winter"] .winter-lights__bulb::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 1px;
+  width: 5px;
+  height: 4px;
+  border-radius: 1px;
+  background: #64748b;
+}
+
+:root[data-decor="winter"] .winter-lights__bulb--red {
+  --bulb-color: #f87171;
+  --bulb-glow: rgba(239, 68, 68, 0.55);
+}
+
+:root[data-decor="winter"] .winter-lights__bulb--gold {
+  --bulb-color: #fde047;
+  --bulb-glow: rgba(250, 204, 21, 0.55);
+}
+
+:root[data-decor="winter"] .winter-lights__bulb--green {
+  --bulb-color: #4ade80;
+  --bulb-glow: rgba(34, 197, 94, 0.55);
+}
+
+:root[data-decor="winter"] .winter-lights__bulb--blue {
+  --bulb-color: #7dd3fc;
+  --bulb-glow: rgba(56, 189, 248, 0.55);
+}
+
+@keyframes winter-twinkle {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.35;
+    box-shadow: 0 0 2px 0 var(--bulb-color);
+  }
+}
+
+/* ===== 로고 위 산타 모자 ===== */
+:root[data-decor="winter"] .header__logo {
+  position: relative;
+}
+
+:root[data-decor="winter"] .winter-hat {
+  position: absolute;
+  top: -8px;
+  left: -5px;
+  width: 22px;
+  height: 18px;
+  transform: rotate(-16deg);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+/* ===== 메인 배너: 눈 내리는 밤하늘 카드 ===== */
+:root[data-decor="winter"] .winter-banner {
+  position: relative;
+  isolation: isolate;
+  width: min(100% - 48px, var(--max-width-content));
+  min-height: 248px;
+  margin: var(--space-lg) auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-xl) var(--space-xl) 56px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgba(99, 102, 241, 0.45), transparent 60%),
+    linear-gradient(160deg, #0b1533 0%, #172554 45%, #312e81 100%);
+  color: #f8fafc;
+  box-shadow:
+    0 22px 50px -20px rgba(30, 41, 99, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* 천천히 흔들리는 오로라 */
+:root[data-decor="winter"] .winter-banner::before {
+  content: "";
+  position: absolute;
+  inset: -40% -10% 30% -10%;
+  z-index: -1;
+  background:
+    radial-gradient(40% 50% at 25% 60%, rgba(45, 212, 191, 0.32), transparent 70%),
+    radial-gradient(35% 45% at 60% 45%, rgba(167, 139, 250, 0.3), transparent 70%),
+    radial-gradient(30% 40% at 80% 70%, rgba(56, 189, 248, 0.22), transparent 70%);
+  filter: blur(18px);
+  animation: winter-aurora 14s ease-in-out infinite alternate;
+}
+
+@keyframes winter-aurora {
+  from {
+    transform: translateX(-4%) skewX(-6deg);
+  }
+
+  to {
+    transform: translateX(5%) skewX(6deg);
+  }
+}
+
+/* 별: 흐린 별은 가만히, 밝은 별은 반짝인다 */
+:root[data-decor="winter"] .winter-banner__stars,
+:root[data-decor="winter"] .winter-banner__stars::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+:root[data-decor="winter"] .winter-banner__stars {
+  background:
+    radial-gradient(circle at 6% 18%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 14% 62%, rgba(255, 255, 255, 0.5) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 23% 9%, rgba(255, 255, 255, 0.6) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 31% 40%, rgba(255, 255, 255, 0.45) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 42% 14%, rgba(255, 255, 255, 0.6) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 49% 58%, rgba(255, 255, 255, 0.4) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 57% 26%, rgba(255, 255, 255, 0.65) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 66% 8%, rgba(255, 255, 255, 0.5) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 74% 44%, rgba(255, 255, 255, 0.45) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.6) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 95% 38%, rgba(255, 255, 255, 0.5) 0 1px, transparent 1.6px);
+}
+
+:root[data-decor="winter"] .winter-banner__stars::after {
+  content: "";
+  background:
+    radial-gradient(circle at 10% 34%, #ffffff 0 1.4px, transparent 2.4px),
+    radial-gradient(circle at 19% 22%, #fef9c3 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 36% 7%, #ffffff 0 1.6px, transparent 2.8px),
+    radial-gradient(circle at 53% 40%, #e0f2fe 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 62% 16%, #ffffff 0 1.5px, transparent 2.6px),
+    radial-gradient(circle at 79% 24%, #fef9c3 0 1.3px, transparent 2.4px),
+    radial-gradient(circle at 92% 56%, #ffffff 0 1.2px, transparent 2.2px);
+  animation: winter-star-twinkle 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes winter-star-twinkle {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.25;
+  }
+}
+
+/* 초승달: 빈 원에 그림자를 걸쳐 만든다 */
+:root[data-decor="winter"] .winter-banner__moon {
+  position: absolute;
+  top: 20px;
+  right: 34px;
+  z-index: -1;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  box-shadow: 7px -3px 0 0 #fef3c7;
+  filter: drop-shadow(0 0 8px rgba(254, 243, 199, 0.6));
+  transform: rotate(-12deg);
+}
+
+:root[data-decor="winter"] .winter-banner__text {
+  position: relative;
+  min-width: 0;
+}
+
+:root[data-decor="winter"] .winter-banner__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--space-xs);
+  color: #bae6fd;
+  font-size: var(--font-size-fine);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* 이름표 앞 작은 눈 결정 */
+:root[data-decor="winter"] .winter-banner__eyebrow::before {
+  content: "\2744";
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+:root[data-decor="winter"] .winter-banner h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(26px, 4vw, var(--font-size-display-md));
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: 0;
+  text-shadow: 0 2px 18px rgba(147, 197, 253, 0.35);
+}
+
+:root[data-decor="winter"] .winter-banner__text > p:not(.winter-banner__eyebrow) {
+  max-width: 470px;
+  margin: var(--space-sm) 0 0;
+  color: rgba(226, 232, 240, 0.86);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-body);
+}
+
+:root[data-decor="winter"] .winter-banner__link {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--space-lg);
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  color: #ffffff;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  box-shadow:
+    0 10px 24px -10px rgba(239, 68, 68, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+:root[data-decor="winter"] .winter-banner__link::after {
+  content: "\2192";
+}
+
+:root[data-decor="winter"] .winter-banner__link:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 14px 28px -10px rgba(239, 68, 68, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+:root[data-decor="winter"] .winter-banner__link:focus-visible {
+  outline: 2px solid #fde68a;
+  outline-offset: 3px;
+}
+
+/* 오른쪽: 카운트다운 이름표와 트리 */
+:root[data-decor="winter"] .winter-banner__scene {
+  position: relative;
+  height: 190px;
+  align-self: end;
+}
+
+:root[data-decor="winter"] .winter-banner__tree {
+  position: absolute;
+  right: -8px;
+  bottom: -30px;
+  width: 170px;
+  height: 199px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+}
+
+:root[data-decor="winter"] .winter-banner__garland {
+  fill: none;
+  stroke: #fde68a;
+  stroke-width: 1.6;
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+:root[data-decor="winter"] .winter-banner__ornament {
+  animation: winter-ornament 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes winter-ornament {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.45;
+  }
+}
+
+:root[data-decor="winter"] .winter-banner__star-glow {
+  opacity: 0.35;
+  transform-origin: 70px 14px;
+  animation: winter-star-glow 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes winter-star-glow {
+  from {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+
+  to {
+    opacity: 0.5;
+    transform: scale(1.1);
+  }
+}
+
+/* 서리 낀 유리 같은 선물 이름표 */
+:root[data-decor="winter"] .winter-banner__countdown {
+  position: absolute;
+  top: 4px;
+  left: -16px;
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px 12px 26px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 6px 14px 14px 6px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.6);
+  transform: rotate(-5deg);
+  transform-origin: top left;
+}
+
+/* 이름표 구멍 */
+:root[data-decor="winter"] .winter-banner__countdown::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 9px;
+  width: 7px;
+  height: 7px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: var(--radius-full);
+  transform: translateY(-50%);
+}
+
+/* 구멍에 묶인 빨간 끈 */
+:root[data-decor="winter"] .winter-banner__countdown::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  left: -18px;
+  width: 30px;
+  height: 2px;
+  border-radius: 2px;
+  background: #ef4444;
+  transform: rotate(-35deg);
+  transform-origin: right center;
+}
+
+:root[data-decor="winter"] .winter-banner__countdown span {
+  color: rgba(226, 232, 240, 0.9);
+  font-size: var(--font-size-fine);
+  font-weight: var(--font-weight-bold);
+}
+
+:root[data-decor="winter"] .winter-banner__countdown strong {
+  color: #ffffff;
+  font-size: 28px;
+  line-height: 1.1;
+  text-shadow: 0 0 14px rgba(253, 224, 71, 0.55);
+}
+
+/* 아래쪽 눈 덮인 언덕 */
+:root[data-decor="winter"] .winter-banner__ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  width: 100%;
+  height: 48px;
+}
+
+/* 다크 테마에서는 카드가 배경에 묻히지 않게 테두리 빛을 조금 더 준다 */
+:root[data-decor="winter"][data-theme="dark"] .winter-banner {
+  box-shadow:
+    0 22px 50px -20px rgba(0, 0, 0, 0.8),
+    inset 0 0 0 1px rgba(147, 197, 253, 0.16);
+}
+
+:root[data-decor="winter"][data-theme="dark"] .winter-banner__ground path:last-child {
+  fill: #dbe5f4;
+}
+
+/* ===== 카드 위에 쌓인 눈 ===== */
+:root[data-decor="winter"] .main-quick-card,
+:root[data-decor="winter"] .main-hero__panel {
+  position: relative;
+}
+
+:root[data-decor="winter"] .main-quick-card::before,
+:root[data-decor="winter"] .main-hero__panel::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: -2px;
+  right: -2px;
+  height: 20px;
+  pointer-events: none;
+  border-radius: 12px 12px 0 0;
+  /* 위는 두툼한 눈 띠, 아래로 크고 작은 눈 방울이 흘러내린다 */
+  background:
+    linear-gradient(#ffffff, #f4f8fe) top / 100% 8px no-repeat,
+    radial-gradient(circle at 50% 0, #f4f8fe 0 7px, transparent 7.6px) 4px 7px / 31px 12px repeat-x,
+    radial-gradient(circle at 50% 0, #f4f8fe 0 4px, transparent 4.6px) 19px 7px / 23px 10px repeat-x;
+  filter: drop-shadow(0 2px 2px rgba(71, 105, 160, 0.22));
+}
+
+/* 다크 테마에서는 눈을 조금 낮은 밝기로 둔다 */
+:root[data-decor="winter"][data-theme="dark"] .main-quick-card::before,
+:root[data-decor="winter"][data-theme="dark"] .main-hero__panel::before {
+  background:
+    linear-gradient(#eef3fa, #dde6f3) top / 100% 8px no-repeat,
+    radial-gradient(circle at 50% 0, #dde6f3 0 7px, transparent 7.6px) 4px 7px / 31px 12px repeat-x,
+    radial-gradient(circle at 50% 0, #dde6f3 0 4px, transparent 4.6px) 19px 7px / 23px 10px repeat-x;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+
+/* ===== 좁은 화면 ===== */
+@media (max-width: 720px) {
+  :root[data-decor="winter"] .winter-banner {
+    grid-template-columns: 1fr;
+    padding: var(--space-lg) var(--space-lg) 48px;
+  }
+
+  :root[data-decor="winter"] .winter-banner__scene {
+    height: 112px;
+  }
+
+  :root[data-decor="winter"] .winter-banner__tree {
+    width: 100px;
+    height: 117px;
+    bottom: -24px;
+  }
+
+  :root[data-decor="winter"] .winter-banner__countdown {
+    top: 14px;
+    left: 18px;
+  }
+
+}
+
+/* 메인 화면 본문과 같은 폭을 맞춘다 */
+@media (max-width: 640px) {
+  :root[data-decor="winter"] .winter-banner {
+    width: min(100% - 32px, var(--max-width-content));
+  }
+}
+
+/* ===== 움직임 줄이기: 반짝임과 흔들림을 멈춘다 ===== */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-decor="winter"] .winter-lights__bulb,
+  :root[data-decor="winter"] .winter-banner::before,
+  :root[data-decor="winter"] .winter-banner__stars::after,
+  :root[data-decor="winter"] .winter-banner__ornament,
+  :root[data-decor="winter"] .winter-banner__star-glow,
+  :root[data-decor="winter"] .winter-banner__link {
+    animation: none;
+    transition: none;
+  }
+}

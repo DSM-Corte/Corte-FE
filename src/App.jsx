@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { getAuthToken, isAuthenticated } from "./api/AuthApi";
 import { getMyTheme, updateMyTheme } from "./api/UserApi";
+import DecorCanvas from "./components/decor/DecorCanvas";
+import { DECOR_OPTIONS } from "./components/decor/decorThemes";
 import Header from "./components/layout/Header";
 import CodeReviewPage from "./pages/CodeReviewPage";
 import CodeReviewCreatePage from "./pages/CodeReviewCreatePage";
@@ -33,6 +35,7 @@ import "./styles/dark-overrides.css";
 
 const THEME_STORAGE_KEY = "cotre_theme";
 const ACCENT_STORAGE_KEY = "cotre_accent";
+const DECOR_STORAGE_KEY = "corte_decor";
 const ACCENT_COLORS = ["red", "orange", "yellow", "green", "blue", "indigo", "violet", "pink"];
 
 function getInitialAccent() {
@@ -43,6 +46,20 @@ function getInitialAccent() {
   }
 
   return "blue";
+}
+
+// 고른 꾸미기 테마가 없으면 12월과 1월에는 겨울 꾸미기를 켜고, 그 밖에는 끈다
+function getInitialDecor() {
+  const storedDecor = window.localStorage.getItem(DECOR_STORAGE_KEY);
+
+  for (const option of DECOR_OPTIONS) {
+    if (option.value === storedDecor) {
+      return storedDecor;
+    }
+  }
+
+  const month = new Date().getMonth();
+  return month === 11 || month === 0 ? "winter" : "none";
 }
 
 // 저장 요청을 하나씩 차례로 보내서 서버에 마지막으로 고른 값이 남게 한다
@@ -124,7 +141,7 @@ function ProtectedRoute({ children, message }) {
   return children;
 }
 
-function AppRoutes({ theme, accent, onToggleTheme, onChangeTheme, onChangeAccent, onLoadServerTheme }) {
+function AppRoutes({ theme, accent, decor, onChangeDecor, onToggleTheme, onChangeTheme, onChangeAccent, onLoadServerTheme }) {
   const location = useLocation();
   const isAuthPage = ["/login", "/signup"].includes(location.pathname);
   const token = getAuthToken();
@@ -146,9 +163,17 @@ function AppRoutes({ theme, accent, onToggleTheme, onChangeTheme, onChangeAccent
 
   return (
     <>
-      {!isAuthPage && <Header theme={theme} onToggleTheme={onToggleTheme} />}
+      {!isAuthPage && (
+        <Header
+          theme={theme}
+          onToggleTheme={onToggleTheme}
+          decor={decor}
+          onChangeDecor={onChangeDecor}
+        />
+      )}
+      <DecorCanvas decor={decor} />
       <Routes>
-        <Route path="/" element={<MainPage />} />
+        <Route path="/" element={<MainPage decor={decor} />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route
@@ -269,6 +294,7 @@ function AppRoutes({ theme, accent, onToggleTheme, onChangeTheme, onChangeAccent
 function App() {
   const [theme, setTheme] = useState(getInitialTheme);
   const [accent, setAccent] = useState(getInitialAccent);
+  const [decor, setDecor] = useState(getInitialDecor);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -279,6 +305,12 @@ function App() {
     document.documentElement.dataset.accent = accent;
     window.localStorage.setItem(ACCENT_STORAGE_KEY, accent);
   }, [accent]);
+
+  // 꾸미기 테마는 이 브라우저에만 저장한다
+  useEffect(() => {
+    document.documentElement.dataset.decor = decor;
+    window.localStorage.setItem(DECOR_STORAGE_KEY, decor);
+  }, [decor]);
 
   // 서버 테마를 불러오는 동안 사용자가 테마를 바꿨는지 기억한다
   const userChangedThemeRef = useRef(false);
@@ -322,6 +354,8 @@ function App() {
       <AppRoutes
         theme={theme}
         accent={accent}
+        decor={decor}
+        onChangeDecor={setDecor}
         onToggleTheme={toggleTheme}
         onChangeTheme={changeTheme}
         onChangeAccent={changeAccent}
