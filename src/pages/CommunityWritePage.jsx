@@ -289,6 +289,26 @@ function CommunityWritePage() {
     };
   }, [hasUnsavedChanges]);
 
+  // 확인창이 떠 있으면 포커스가 어디 있든 Esc로 닫는다
+  useEffect(() => {
+    if (!leavePath) {
+      return;
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setLeavePath("");
+        leaveLinkRef.current?.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [leavePath]);
+
   useEffect(() => {
     if (isEditing || !isProblemPostType || relatedProblem) {
       return;
@@ -597,12 +617,6 @@ function CommunityWritePage() {
     navigate(nextPath);
   }
 
-  function handleLeaveDialogKeyDown(event) {
-    if (event.key === "Escape") {
-      handleStayOnPage();
-    }
-  }
-
   if (isLoadingPost) {
     return <main className="community-post-state">게시글을 불러오는 중입니다.</main>;
   }
@@ -760,6 +774,7 @@ function CommunityWritePage() {
                   value={markdown}
                   onChange={handleMarkdownChange}
                   onKeyDown={handleMarkdownKeyDown}
+                  readOnly={isReadingImages}
                   spellCheck="false"
                   aria-label="마크다운 본문"
                 />
@@ -794,7 +809,6 @@ function CommunityWritePage() {
             aria-modal="true"
             aria-labelledby="community-leave-title"
             aria-describedby="community-leave-description"
-            onKeyDown={handleLeaveDialogKeyDown}
           >
             <h2 id="community-leave-title">작성 중인 글이 있어요</h2>
             <p id="community-leave-description">

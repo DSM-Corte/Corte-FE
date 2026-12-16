@@ -334,7 +334,7 @@
 .community-leave-dialog {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 200;
   display: grid;
   place-items: center;
   padding: var(--space-xl);

@@ -102,9 +102,32 @@ function CommunityListPage() {
           pageSize: PAGE_SIZE,
         });
 
-        if (!ignore) {
-          setPagination(nextPagination);
+        if (ignore) {
+          return;
         }
+
+        // 글이 지워져 지금 페이지가 마지막 페이지보다 뒤가 되면 마지막 페이지로 옮긴다
+        if (nextPagination.totalCount > 0 && currentPage > nextPagination.totalPages) {
+          const lastPage = nextPagination.totalPages;
+
+          setSearchParams(
+            (currentParams) => {
+              const nextParams = new URLSearchParams(currentParams);
+
+              if (lastPage > 1) {
+                nextParams.set("page", String(lastPage));
+              } else {
+                nextParams.delete("page");
+              }
+
+              return nextParams;
+            },
+            { replace: true },
+          );
+          return;
+        }
+
+        setPagination(nextPagination);
       } catch {
         if (!ignore) {
           setHasError(true);
@@ -128,6 +151,7 @@ function CommunityListPage() {
     sortKey,
     currentPage,
     reloadCount,
+    setSearchParams,
   ]);
 
   // 바꿀 값만 주소에 반영한다. 기본값이면 주소에서 뺀다
