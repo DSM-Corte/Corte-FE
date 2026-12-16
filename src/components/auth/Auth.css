@@ -199,7 +199,8 @@
 .auth-terms {
   max-width: 420px;
   margin: var(--space-md) auto 0;
-  color: #b8b8bd;
+  /* 기존 #b8b8bd는 흰 배경과 대비가 2:1 정도라 본문색을 조금 흐리게 써서 읽히게 한다 */
+  color: color-mix(in srgb, var(--color-body) 72%, transparent);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-body);
   text-align: center;

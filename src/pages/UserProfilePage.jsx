@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { ApiError } from "../api/apiClient";
 import { getUserProfile } from "../api/UserApi";
+import Button from "../components/common/Button";
 import { ProblemStatsView } from "../components/MyProblemAnalysis";
 import "./MyPage.css";
 
@@ -62,9 +63,14 @@ function UserProfilePage() {
     return (
       <main className="mypage-state" role="alert">
         <p>{result.error}</p>
-        <button type="button" onClick={() => setRetry((count) => count + 1)}>
-          다시 불러오기
-        </button>
+        <Button
+          variant="ghost"
+          size="small"
+          type="button"
+          onClick={() => setRetry((count) => count + 1)}
+        >
+          다시 시도
+        </Button>
       </main>
     );
   }

@@ -222,7 +222,7 @@ function MyPage({ theme, accent, onChangeTheme, onChangeAccent }) {
             replace: true,
             state: {
               from: "/mypage",
-              message: "로그인이 만료되었어요. 다시 로그인해주세요.",
+              message: "로그인이 만료되었습니다. 다시 로그인해주세요.",
             },
           });
           return;
@@ -334,6 +334,7 @@ function MyPage({ theme, accent, onChangeTheme, onChangeAccent }) {
                         className="mypage-grass__cell"
                         data-level={day.level}
                         title={`${formatDateLabel(day.date)} ${day.count}문제`}
+                        role="img"
                         aria-label={`${formatDateLabel(day.date)} ${day.count}문제`}
                         key={day.key}
                       />

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { isAdmin } from "../api/AuthApi";
 import { getCustomProblemSets, getWorkbookCatalogWithProgress } from "../api/ProblemSetApi";
+import Button from "../components/common/Button";
 import TierBadge from "../components/problems/TierBadge";
 import { problemSetDefinitions } from "../data/problemSetDefinitions";
 import "./ProblemSetsPage.css";
@@ -21,11 +22,15 @@ function ProblemSetsPage() {
   const [customProblemSets, setCustomProblemSets] = useState([]);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
     let ignore = false;
 
     async function fetchProblems() {
+      setIsLoading(true);
+      setError("");
+
       try {
         const [result, workbooks] = await Promise.all([
           getWorkbookCatalogWithProgress(),
@@ -47,7 +52,7 @@ function ProblemSetsPage() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [reloadCount]);
 
   const problemSets = useMemo(
     () =>
@@ -91,14 +96,37 @@ function ProblemSetsPage() {
       </section>
 
       <section className="problem-sets-grid" aria-label="문제집 목록">
-        {error ? <p role="alert">{error}</p> : isLoading ? (
-          <p className="problem-sets-empty">문제집을 불러오는 중입니다.</p>
-        ) : (
+        {error && (
+          <div className="problem-sets-empty problem-sets-empty--error" role="alert">
+            <p>{error}</p>
+            <Button
+              variant="ghost"
+              size="small"
+              type="button"
+              onClick={() => setReloadCount((count) => count + 1)}
+            >
+              다시 시도
+            </Button>
+          </div>
+        )}
+
+        {!error && isLoading && (
+          <p className="problem-sets-empty" role="status">
+            문제집을 불러오는 중입니다.
+          </p>
+        )}
+
+        {!error && !isLoading && problemSets.length === 0 && (
+          <p className="problem-sets-empty">아직 등록된 문제집이 없습니다.</p>
+        )}
+
+        {!error &&
+          !isLoading &&
           problemSets.map((problemSet) => (
             <article className="problem-set-card" key={problemSet.id}>
               <div className="problem-set-card__head">
                 <div>
-                  <span>{problemSet.problems.length.toLocaleString()} problems</span>
+                  <span>{problemSet.problems.length.toLocaleString()}문제</span>
                   <h2>{problemSet.title}</h2>
                   {problemSet.isCustom && <em>사용자 문제집</em>}
                 </div>
@@ -117,6 +145,11 @@ function ProblemSetsPage() {
               </div>
 
               <div className="problem-set-problems">
+                {problemSet.problems.length === 0 && (
+                  <p className="problem-set-problems__empty">
+                    아직 이 문제집에 들어간 문제가 없습니다.
+                  </p>
+                )}
                 {problemSet.problems.slice(0, 4).map((problem) => (
                   <Link to={`/problems/${problem.id}`} key={problem.id}>
                     <span>#{problem.id}</span>
@@ -133,8 +166,7 @@ function ProblemSetsPage() {
                 문제 목록에서 이어보기
               </Link>
             </article>
-          ))
-        )}
+          ))}
       </section>
     </main>
   );

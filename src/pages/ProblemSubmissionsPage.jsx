@@ -7,6 +7,7 @@ import {
   getVerdictLabel,
   getVerdictTone,
 } from "../api/JudgeApi";
+import Pagination from "../components/common/Pagination";
 import "./ProblemSubmissionsPage.css";
 
 function ProblemSubmissionsPage() {
@@ -175,34 +176,26 @@ function ProblemSubmissionsPage() {
 
           {submissions.length === 0 && (
             <div className="submission-table__empty" role="row">
-              {isFiltered
-                ? "이 문제에 대한 제출 기록이 없습니다."
-                : "아직 제출 기록이 없습니다."}
+              <p>
+                {isFiltered
+                  ? "이 문제에 대한 제출 기록이 없습니다."
+                  : "아직 제출 기록이 없습니다."}
+              </p>
+              {!isFiltered && (
+                <Link to="/problems" className="submission-table__empty-link">
+                  문제 풀러 가기
+                </Link>
+              )}
             </div>
           )}
         </div>
 
-        {result.totalPages > 1 && (
-          <nav className="submission-pagination" aria-label="제출 기록 페이지">
-            <button
-              type="button"
-              disabled={pageNumber <= 1}
-              onClick={() => movePage(pageNumber - 1)}
-            >
-              이전
-            </button>
-            <span>
-              {pageNumber} / {totalPages}
-            </span>
-            <button
-              type="button"
-              disabled={pageNumber >= totalPages}
-              onClick={() => movePage(pageNumber + 1)}
-            >
-              다음
-            </button>
-          </nav>
-        )}
+        <Pagination
+          currentPage={pageNumber}
+          totalPages={totalPages}
+          onPageChange={movePage}
+          label="제출 기록 페이지"
+        />
       </section>
     </main>
   );

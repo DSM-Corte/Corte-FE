@@ -43,7 +43,14 @@ const iconMap = {
 
 function SocialAuthButton({ provider, children }) {
   return (
-    <Button className="auth-social" type="button" variant="pearl" size="large">
+    // 아이콘은 읽지 않으므로 버튼 글자를 그대로 이름으로 준다
+    <Button
+      className="auth-social"
+      type="button"
+      variant="pearl"
+      size="large"
+      aria-label={typeof children === "string" ? children : undefined}
+    >
       {iconMap[provider]}
       {children}
     </Button>

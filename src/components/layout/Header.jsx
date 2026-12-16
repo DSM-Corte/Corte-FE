@@ -26,7 +26,7 @@ function Header({ theme = "light", onToggleTheme }) {
   return (
     <header className="header">
       <div className="header__inner">
-        <Link to="/" className="header__logo" aria-label="COTRE 홈">
+        <Link to="/" className="header__logo" aria-label="CORTE 홈">
           <Logo size="small" />
         </Link>
 

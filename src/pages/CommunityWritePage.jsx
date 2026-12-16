@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { getCurrentUserId } from "../api/AuthApi";
 import {
   BOARD_POST_TYPES,
@@ -8,6 +8,7 @@ import {
   updateBoardPost,
 } from "../api/BoardApi";
 import { getProblemList } from "../api/ProblemApi";
+import Button from "../components/common/Button";
 import CodeRunModal from "../components/community/CodeRunModal";
 import MarkdownPreview from "../components/community/MarkdownPreview";
 import MarkdownToolbar from "../components/community/MarkdownToolbar";
@@ -16,9 +17,9 @@ import "./CommunityWritePage.css";
 
 const IMAGE_UPLOAD_MAX_BYTES = 3 * 1024 * 1024;
 
-const starterMarkdown = `# COTRE 풀이 기록
+const starterMarkdown = `# CORTE 풀이 기록
 
-문제를 풀면서 접근 방식, 막혔던 부분, 개선할 수 있는 부분을 정리해보세요.
+문제를 풀면서 접근 방식, 막혔던 부분, 개선할 수 있는 부분을 정리해 보세요.
 
 ## 접근 방식
 
@@ -30,7 +31,7 @@ const starterMarkdown = `# COTRE 풀이 기록
 
 \`\`\`python
 def greet(name):
-    return f"Hello, {name}! Welcome to COTRE."
+    return f"Hello, {name}! Welcome to CORTE."
 
 print(greet("Developer"))
 \`\`\`
@@ -83,7 +84,7 @@ function getInsertion(type, selectedText) {
       selectLength: text ? 0 : 6,
     },
     code: {
-      value: `\n\n\`\`\`javascript\n${text || "console.log(\"Hello COTRE\");"}\n\`\`\`\n\n`,
+      value: `\n\n\`\`\`javascript\n${text || "console.log(\"Hello CORTE\");"}\n\`\`\`\n\n`,
       selectStart: 16,
       selectLength: text ? 0 : 27,
     },
@@ -112,6 +113,33 @@ function getInsertion(type, selectedText) {
   return insertionMap[type] ?? { value: text, selectStart: 0, selectLength: 0 };
 }
 
+// 본문의 이미지 data URL은 아주 길어서 편집창에는 "image:번호"만 보여준다
+// 실제 data URL은 imageUrls에 번호별로 두고, 미리보기와 저장할 때만 되돌린다
+function collapseImages(text, imageUrls) {
+  const nextImageUrls = { ...imageUrls };
+  let nextId = Object.keys(nextImageUrls).length + 1;
+
+  const nextText = text.replace(/\]\((data:image\/[^)\s]+)\)/g, (match, dataUrl) => {
+    const id = String(nextId);
+    nextId += 1;
+    nextImageUrls[id] = dataUrl;
+    return `](image:${id})`;
+  });
+
+  return { text: nextText, imageUrls: nextImageUrls };
+}
+
+function expandImages(text, imageUrls) {
+  return text.replace(/\]\(image:(\d+)\)/g, (match, id) => {
+    if (imageUrls[id]) {
+      return `](${imageUrls[id]})`;
+    }
+
+    // 모르는 번호는 그대로 둔다
+    return match;
+  });
+}
+
 const EDIT_ERROR_MESSAGES = {
   B001: "게시글을 찾을 수 없습니다.",
   B002: "게시글 작성자만 수정할 수 있습니다.",
@@ -119,10 +147,12 @@ const EDIT_ERROR_MESSAGES = {
 
 function CommunityWritePage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id: editingPostId } = useParams();
   const isEditing = Boolean(editingPostId);
   const textareaRef = useRef(null);
   const imageInputRef = useRef(null);
+  const leaveLinkRef = useRef(null);
   const historyRef = useRef({
     past: [],
     future: [],
@@ -135,7 +165,16 @@ function CommunityWritePage() {
   const [problemResults, setProblemResults] = useState([]);
   const [isSearchingProblems, setIsSearchingProblems] = useState(false);
   const [markdown, setMarkdown] = useState(isEditing ? "" : starterMarkdown);
-  const [message, setMessage] = useState("");
+  const [imageUrls, setImageUrls] = useState({});
+  const [isReadingImages, setIsReadingImages] = useState(false);
+  // 처음 불러온 제목과 본문. 이것과 다르면 저장하지 않은 변경이 있다고 본다
+  const [savedDraft, setSavedDraft] = useState({
+    title: isEditing ? "" : "코드 리뷰 게시글 작성",
+    markdown: isEditing ? "" : starterMarkdown,
+  });
+  const [leavePath, setLeavePath] = useState("");
+  // type은 "success" 또는 "error"
+  const [message, setMessage] = useState({ text: "", type: "" });
   const [isSaving, setIsSaving] = useState(false);
   const [isLoadingPost, setIsLoadingPost] = useState(isEditing);
   const [loadError, setLoadError] = useState("");
@@ -143,6 +182,8 @@ function CommunityWritePage() {
   const isProblemPostType = postType === "problem";
   const canWrite = isEditing || !isProblemPostType || Boolean(relatedProblemId);
   const searchKeyword = problemKeyword.trim();
+  const hasUnsavedChanges =
+    title !== savedDraft.title || markdown !== savedDraft.markdown;
 
   useEffect(() => {
     if (!editingPostId) {
@@ -170,8 +211,12 @@ function CommunityWritePage() {
         ) {
           setLoadError("게시글 작성자만 수정할 수 있습니다.");
         } else {
+          const collapsed = collapseImages(post.markdown, {});
+
           setTitle(post.title);
-          setMarkdown(post.markdown);
+          setMarkdown(collapsed.text);
+          setImageUrls(collapsed.imageUrls);
+          setSavedDraft({ title: post.title, markdown: collapsed.text });
         }
       } catch {
         if (!ignore) {
@@ -190,6 +235,79 @@ function CommunityWritePage() {
       ignore = true;
     };
   }, [editingPostId]);
+
+  // 저장하지 않은 변경이 있으면 화면을 떠나기 전에 묻는다
+  useEffect(() => {
+    if (!hasUnsavedChanges) {
+      return;
+    }
+
+    // 새로고침, 탭 닫기는 브라우저 기본 확인창을 띄운다
+    function handleBeforeUnload(event) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+
+    // 사이트 안 링크를 누르면 이동을 멈추고 확인창을 띄운다
+    function handleDocumentClick(event) {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      const link = event.target.closest("a[href]");
+
+      if (!link || link.target === "_blank") {
+        return;
+      }
+
+      const url = new URL(link.href);
+
+      // 다른 사이트로 가는 링크는 beforeunload가 막는다
+      if (url.origin !== window.location.origin) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopPropagation();
+      leaveLinkRef.current = link;
+      setLeavePath(url.pathname + url.search + url.hash);
+    }
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    document.addEventListener("click", handleDocumentClick, true);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      document.removeEventListener("click", handleDocumentClick, true);
+    };
+  }, [hasUnsavedChanges]);
+
+  // 확인창이 떠 있으면 포커스가 어디 있든 Esc로 닫는다
+  useEffect(() => {
+    if (!leavePath) {
+      return;
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setLeavePath("");
+        leaveLinkRef.current?.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [leavePath]);
 
   useEffect(() => {
     if (isEditing || !isProblemPostType || relatedProblem) {
@@ -416,7 +534,7 @@ function CommunityWritePage() {
     const invalidFile = files.find((file) => !file.type.startsWith("image/"));
 
     if (invalidFile) {
-      setMessage("이미지 파일만 업로드할 수 있습니다.");
+      setMessage({ text: "이미지 파일만 업로드할 수 있습니다.", type: "error" });
       event.target.value = "";
       return;
     }
@@ -424,53 +542,79 @@ function CommunityWritePage() {
     const oversizedFile = files.find((file) => file.size > IMAGE_UPLOAD_MAX_BYTES);
 
     if (oversizedFile) {
-      setMessage("이미지는 3MB 이하만 업로드할 수 있습니다.");
+      setMessage({ text: "이미지는 3MB 이하만 업로드할 수 있습니다.", type: "error" });
       event.target.value = "";
       return;
     }
 
+    setIsReadingImages(true);
+    setMessage({ text: "", type: "" });
+
     try {
-      const imageMarkdownList = await Promise.all(
-        files.map(async (file) => {
-          const dataUrl = await readImageAsDataUrl(file);
-          const altText = file.name.replace(/\.[^.]+$/, "") || "업로드 이미지";
+      const dataUrls = await Promise.all(files.map(readImageAsDataUrl));
+      const nextImageUrls = { ...imageUrls };
+      const imageMarkdownList = [];
 
-          return `![${altText}](${dataUrl})`;
-        }),
-      );
+      // 편집창에는 짧은 번호만 넣고 data URL은 따로 보관한다
+      for (let index = 0; index < files.length; index += 1) {
+        const id = String(Object.keys(nextImageUrls).length + 1);
+        const altText = files[index].name.replace(/\.[^.]+$/, "") || "업로드 이미지";
 
+        nextImageUrls[id] = dataUrls[index];
+        imageMarkdownList.push(`![${altText}](image:${id})`);
+      }
+
+      setImageUrls(nextImageUrls);
       insertMarkdownAtCursor(`\n\n${imageMarkdownList.join("\n\n")}\n\n`);
-      setMessage(`${files.length}개 이미지를 본문에 추가했습니다.`);
+      setMessage({ text: `${files.length}개 이미지를 본문에 추가했습니다.`, type: "success" });
     } catch (error) {
-      setMessage(error.message);
+      setMessage({ text: error.message, type: "error" });
     } finally {
+      setIsReadingImages(false);
       event.target.value = "";
     }
   }
 
   async function handleSubmit() {
-    if (!canWrite) return;
+    if (!canWrite || isReadingImages) return;
 
     setIsSaving(true);
-    setMessage("");
+    setMessage({ text: "", type: "" });
+
+    // 저장할 때는 image:번호를 실제 이미지 data URL로 되돌린다
+    const fullMarkdown = expandImages(markdown, imageUrls);
 
     try {
       const post = isEditing
-        ? await updateBoardPost(editingPostId, { title, markdown })
+        ? await updateBoardPost(editingPostId, { title, markdown: fullMarkdown })
         : await createBoardPost({
             title,
-            markdown,
+            markdown: fullMarkdown,
             relatedProblemId: isProblemPostType ? relatedProblemId : "",
             type: postType,
           });
-      navigate(`/community/posts/${post.id}`);
+      // 목록에서 왔다면 상세에서도 그 목록으로 돌아갈 수 있게 넘긴다
+      navigate(`/community/posts/${post.id}`, { state: location.state });
     } catch (error) {
-      setMessage(
-        (isEditing && EDIT_ERROR_MESSAGES[error.code]) || error.message,
-      );
+      setMessage({
+        text: (isEditing && EDIT_ERROR_MESSAGES[error.code]) || error.message,
+        type: "error",
+      });
     } finally {
       setIsSaving(false);
     }
+  }
+
+  function handleStayOnPage() {
+    setLeavePath("");
+    leaveLinkRef.current?.focus();
+  }
+
+  function handleLeavePage() {
+    const nextPath = leavePath;
+
+    setLeavePath("");
+    navigate(nextPath);
   }
 
   if (isLoadingPost) {
@@ -492,7 +636,7 @@ function CommunityWritePage() {
     <main className="community-write-page">
       <section className="community-write-hero">
         <p className="community-write-hero__eyebrow">Community Editor</p>
-        <h1>{isEditing ? "게시글 수정" : "게시글 작성"}</h1>
+        <h1>{isEditing ? "글 수정" : "글쓰기"}</h1>
         <p>
           마크다운으로 풀이 과정을 남기고, 실행 가능한 코드블록은 미리보기에서
           바로 확인할 수 있습니다.
@@ -606,7 +750,22 @@ function CommunityWritePage() {
               aria-label="이미지 업로드"
             />
 
-            {message && <p className="community-write-message">{message}</p>}
+            {isReadingImages && (
+              <p className="community-write-message" role="status">
+                이미지 넣는 중...
+              </p>
+            )}
+
+            {message.text && (
+              <p
+                className={`community-write-message ${
+                  message.type === "error" ? "community-write-message--error" : ""
+                }`.trim()}
+                role={message.type === "error" ? "alert" : "status"}
+              >
+                {message.text}
+              </p>
+            )}
 
             <div className="community-editor-grid">
               <section className="community-editor-pane community-editor-pane--write">
@@ -615,6 +774,7 @@ function CommunityWritePage() {
                   value={markdown}
                   onChange={handleMarkdownChange}
                   onKeyDown={handleMarkdownKeyDown}
+                  readOnly={isReadingImages}
                   spellCheck="false"
                   aria-label="마크다운 본문"
                 />
@@ -622,7 +782,7 @@ function CommunityWritePage() {
 
               <section className="community-editor-pane community-editor-pane--preview">
                 <MarkdownPreview
-                  markdown={markdown}
+                  markdown={expandImages(markdown, imageUrls)}
                   onRunSnippet={setActiveSnippet}
                 />
               </section>
@@ -638,6 +798,32 @@ function CommunityWritePage() {
           snippet={activeSnippet}
           onClose={() => setActiveSnippet(null)}
         />
+      )}
+
+      {leavePath && (
+        <div className="community-leave-dialog">
+          <div className="community-leave-dialog__backdrop" onClick={handleStayOnPage} />
+          <section
+            className="community-leave-dialog__panel"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="community-leave-title"
+            aria-describedby="community-leave-description"
+          >
+            <h2 id="community-leave-title">작성 중인 글이 있어요</h2>
+            <p id="community-leave-description">
+              지금 나가면 저장하지 않은 내용이 사라집니다.
+            </p>
+            <div className="community-leave-dialog__actions">
+              <Button type="button" size="small" variant="ghost" onClick={handleLeavePage}>
+                나가기
+              </Button>
+              <Button type="button" size="small" onClick={handleStayOnPage} autoFocus>
+                계속 작성
+              </Button>
+            </div>
+          </section>
+        </div>
       )}
     </main>
   );
