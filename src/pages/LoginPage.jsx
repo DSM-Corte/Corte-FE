@@ -2,10 +2,8 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { login } from "../api/AuthApi";
 import AuthCard from "../components/auth/AuthCard";
-import AuthDivider from "../components/auth/AuthDivider";
 import AuthField from "../components/auth/AuthField";
 import AuthLayout from "../components/auth/AuthLayout";
-import SocialAuthButton from "../components/auth/SocialAuthButton";
 import Button from "../components/common/Button";
 
 function LoginPage() {
@@ -71,9 +69,6 @@ function LoginPage() {
               <input id="login-remember" type="checkbox" name="remember" />
               <span>로그인 상태 유지</span>
             </label>
-            <button className="auth-link" type="button" aria-label="비밀번호를 잊으셨나요?">
-              비밀번호를 잊으셨나요?
-            </button>
           </div>
 
           <Button
@@ -89,17 +84,6 @@ function LoginPage() {
             {message}
           </p>
         </form>
-
-        <AuthDivider />
-
-        <div className="auth-social-list">
-          <SocialAuthButton provider="google">
-            Google로 계속하기
-          </SocialAuthButton>
-          <SocialAuthButton provider="github">
-            GitHub으로 계속하기
-          </SocialAuthButton>
-        </div>
 
         <p className="auth-switch">
           계정이 없으신가요?{" "}

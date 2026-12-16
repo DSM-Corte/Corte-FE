@@ -2,10 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { signup } from "../api/AuthApi";
 import AuthCard from "../components/auth/AuthCard";
-import AuthDivider from "../components/auth/AuthDivider";
 import AuthField from "../components/auth/AuthField";
 import AuthLayout from "../components/auth/AuthLayout";
-import SocialAuthButton from "../components/auth/SocialAuthButton";
 import Button from "../components/common/Button";
 
 function SignupPage() {
@@ -99,17 +97,6 @@ function SignupPage() {
             {message}
           </p>
         </form>
-
-        <AuthDivider />
-
-        <div className="auth-social-list">
-          <SocialAuthButton provider="google">
-            Google로 가입하기
-          </SocialAuthButton>
-          <SocialAuthButton provider="github">
-            GitHub로 가입하기
-          </SocialAuthButton>
-        </div>
 
         <p className="auth-switch auth-switch--separated">
           이미 계정이 있으신가요?{" "}
