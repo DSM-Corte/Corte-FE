@@ -175,7 +175,19 @@ a {
   color: var(--color-body-on-dark);
 }
 
-@media (max-width: 720px) {
+/* 관리자 링크까지 7개 메뉴가 보이면 1100px 아래에서 간격이 빠듯해 간격을 줄인다 */
+@media (max-width: 1100px) {
+  .header__logo {
+    margin-right: 28px;
+  }
+
+  .header__nav {
+    gap: 20px;
+  }
+}
+
+/* 860px 아래에서는 메뉴가 오른쪽 버튼과 겹칠 수 있어 메뉴 버튼으로 바꾼다 */
+@media (max-width: 860px) {
   .header__inner {
     width: min(100% - 28px, var(--max-width-wide));
   }

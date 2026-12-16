@@ -66,11 +66,12 @@ function LoginPage() {
           />
 
           <div className="auth-form__row">
-            <label className="auth-check">
-              <input type="checkbox" name="remember" />
+            {/* 체크박스와 글자를 id로도 연결해 화면 낭독기가 이름을 읽게 한다 */}
+            <label className="auth-check" htmlFor="login-remember">
+              <input id="login-remember" type="checkbox" name="remember" />
               <span>로그인 상태 유지</span>
             </label>
-            <button className="auth-link" type="button">
+            <button className="auth-link" type="button" aria-label="비밀번호를 잊으셨나요?">
               비밀번호를 잊으셨나요?
             </button>
           </div>
@@ -80,6 +81,7 @@ function LoginPage() {
             type="submit"
             size="large"
             loading={isLoading}
+            aria-label="로그인"
           >
             로그인
           </Button>

@@ -91,6 +91,7 @@ function SignupPage() {
             type="submit"
             size="large"
             loading={isLoading}
+            aria-label="회원가입"
           >
             회원가입
           </Button>

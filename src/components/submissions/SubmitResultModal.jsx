@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import {
   getLanguageLabel,
@@ -7,11 +8,52 @@ import {
 import Button from "../common/Button";
 
 function SubmitResultModal({ problemId, submission, onClose }) {
+  const dialogRef = useRef(null);
+  const isOpen = Boolean(submission);
+  const isPending = isOpen ? isPendingVerdict(submission.verdict) : false;
+
+  // 열리면 창으로 포커스를 옮기고, 닫히면 원래 있던 곳(제출 버튼 등)으로 돌려준다
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+
+    const previousFocus = document.activeElement;
+
+    if (dialogRef.current) {
+      dialogRef.current.focus();
+    }
+
+    return () => {
+      if (previousFocus && previousFocus.focus) {
+        previousFocus.focus();
+      }
+    };
+  }, [isOpen]);
+
+  // 채점이 끝난 뒤에는 Esc로 닫을 수 있다. 채점 중에는 닫기 버튼도 없어서 막아 둔다
+  useEffect(() => {
+    if (!isOpen || isPending) {
+      return undefined;
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, isPending, onClose]);
+
   if (!submission) {
     return null;
   }
 
-  const isPending = isPendingVerdict(submission.verdict);
   const isAccepted = submission.verdict === "ACCEPTED";
   const toneClassName = isPending ? "is-pending" : isAccepted ? "is-accepted" : "is-failed";
 
@@ -23,6 +65,8 @@ function SubmitResultModal({ problemId, submission, onClose }) {
         aria-modal="true"
         aria-busy={isPending}
         aria-labelledby="submit-result-title"
+        tabIndex={-1}
+        ref={dialogRef}
       >
         <p className="submit-modal__eyebrow">제출 #{submission.id}</p>
         <h2 id="submit-result-title" aria-live="polite">
