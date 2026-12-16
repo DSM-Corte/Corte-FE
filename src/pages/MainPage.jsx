@@ -1,3 +1,4 @@
+import DecorBanner from "../components/decor/DecorBanner";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { getBoardPostList } from "../api/BoardApi";
@@ -16,7 +17,7 @@ function getPostPreview(markdown) {
   return String(markdown ?? "").replace(/\s+/g, " ").trim().slice(0, 72);
 }
 
-function MainPage() {
+function MainPage({ decor = "none" }) {
   // 영역마다 { loading } → { items } 또는 { error }
   const [problemState, setProblemState] = useState({ loading: true });
   const [postState, setPostState] = useState({ loading: true });
@@ -52,6 +53,7 @@ function MainPage() {
 
   return (
     <main className="main-page">
+      <DecorBanner decor={decor} />
       <section className="main-hero">
         <div className="main-hero__content">
           <p className="main-hero__eyebrow">CORTE Platform</p>

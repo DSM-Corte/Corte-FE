@@ -14,6 +14,13 @@
         }
         document.documentElement.dataset.theme = theme;
         document.documentElement.dataset.accent = localStorage.getItem("cotre_accent") || "blue";
+        // 꾸미기 테마도 미리 붙인다. 고른 적이 없으면 12월과 1월에는 겨울 꾸미기
+        var decor = localStorage.getItem("corte_decor");
+        if (!decor) {
+          var month = new Date().getMonth();
+          decor = month === 11 || month === 0 ? "winter" : "none";
+        }
+        document.documentElement.dataset.decor = decor;
       } catch (error) {
         document.documentElement.dataset.theme = "light";
       }

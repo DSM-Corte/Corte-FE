@@ -2,8 +2,11 @@ import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router";
 import { isAdmin, isAuthenticated, logout } from "../../api/AuthApi";
 import Logo from "../common/Logo";
+import DecorMenu from "../decor/DecorMenu";
+import WinterHat from "../decor/winter/WinterHat";
+import WinterLights from "../decor/winter/WinterLights";
 
-function Header({ theme = "light", onToggleTheme }) {
+function Header({ theme = "light", onToggleTheme, decor = "none", onChangeDecor }) {
   const navigate = useNavigate();
   const [isLoggedIn, setIsLoggedIn] = useState(() => isAuthenticated());
   // 좁은 화면에서 메뉴 버튼으로 여닫는 메뉴 상태
@@ -28,6 +31,7 @@ function Header({ theme = "light", onToggleTheme }) {
       <div className="header__inner">
         <Link to="/" className="header__logo" aria-label="CORTE 홈">
           <Logo size="small" />
+          {decor === "winter" && <WinterHat />}
         </Link>
 
         <nav
@@ -97,6 +101,7 @@ function Header({ theme = "light", onToggleTheme }) {
         </nav>
 
         <div className="header__auth">
+          <DecorMenu decor={decor} onChangeDecor={onChangeDecor} />
           <button
             type="button"
             className="header__theme-button"
@@ -163,6 +168,7 @@ function Header({ theme = "light", onToggleTheme }) {
           </button>
         </div>
       </div>
+      {decor === "winter" && <WinterLights />}
     </header>
   );
 }
