@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { isAdmin } from "../api/AuthApi";
 import { getCustomProblemSets, getWorkbookCatalogWithProgress } from "../api/ProblemSetApi";
+import TierRangeSlider from "../components/problems/TierRangeSlider";
+import { createDefaultFilters, getTierRankIndex, tierRankOptions } from "../components/problems/problemListConfig";
 import TierBadge from "../components/problems/TierBadge";
 import { problemSetDefinitions } from "../data/problemSetDefinitions";
 import "./ProblemSetsPage.css";
@@ -17,7 +19,8 @@ function getProgress(problems) {
 }
 
 function ProblemSetsPage() {
-  const [problems, setProblems] = useState([]);
+  const [filters, setFilters] = useState(createDefaultFilters);
+  const [catalog, setCatalog] = useState([]);
   const [customProblemSets, setCustomProblemSets] = useState([]);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -32,7 +35,7 @@ function ProblemSetsPage() {
           getCustomProblemSets(),
         ]);
         if (!ignore) {
-          setProblems(result);
+          setCatalog(result);
           setCustomProblemSets(workbooks);
         }
       } catch (error) {
@@ -49,6 +52,16 @@ function ProblemSetsPage() {
     };
   }, []);
 
+  const { tierMinIndex, tierMaxIndex } = filters;
+  const problems = useMemo(() => catalog.filter((problem) => {
+    const rank = getTierRankIndex(problem.tier);
+    return rank >= Number(tierMinIndex) && rank <= Number(tierMaxIndex);
+  }), [catalog, tierMinIndex, tierMaxIndex]);
+  const range = new URLSearchParams({
+    minTier: tierRankOptions[tierMinIndex],
+    maxTier: tierRankOptions[tierMaxIndex],
+  });
+
   const problemSets = useMemo(
     () =>
       [
@@ -64,7 +77,7 @@ function ProblemSetsPage() {
           isCustom: false,
           problems: problems.filter(definition.filter),
         })),
-      ].map((problemSet) => ({
+      ].filter((set) => set.problems.length > 0).map((problemSet) => ({
         ...problemSet,
         solvedCount: problemSet.problems.filter((problem) => problem.solved).length,
         progress: getProgress(problemSet.problems),
@@ -90,11 +103,19 @@ function ProblemSetsPage() {
         )}
       </section>
 
+      <section className="problem-sets-tiers" aria-label="문제 티어 필터">
+        <TierRangeSlider
+          filters={filters}
+          updateFilter={(key, value) => setFilters((current) => ({ ...current, [key]: value }))}
+        />
+        <button type="button" onClick={() => setFilters(createDefaultFilters())}>전체 티어</button>
+      </section>
+
       <section className="problem-sets-grid" aria-label="문제집 목록">
         {error ? <p role="alert">{error}</p> : isLoading ? (
           <p className="problem-sets-empty">문제집을 불러오는 중입니다.</p>
         ) : (
-          problemSets.map((problemSet) => (
+          problemSets.length === 0 ? <p>선택한 티어에 해당하는 문제가 없습니다.</p> : problemSets.map((problemSet) => (
             <article className="problem-set-card" key={problemSet.id}>
               <div className="problem-set-card__head">
                 <div>
@@ -127,7 +148,7 @@ function ProblemSetsPage() {
               </div>
 
               <Link
-                to={`/problems?set=${encodeURIComponent(problemSet.id)}`}
+                to={`/problems?set=${encodeURIComponent(problemSet.id)}&${range}`}
                 className="problem-set-card__action"
               >
                 문제 목록에서 이어보기
