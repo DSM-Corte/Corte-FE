@@ -13,6 +13,7 @@ import LeaderboardPage from "./pages/LeaderboardPage";
 import LoginPage from "./pages/LoginPage";
 import MainPage from "./pages/MainPage";
 import MyPage from "./pages/MyPage";
+import NotFoundPage from "./pages/NotFoundPage";
 import ProblemDetailPage from "./pages/ProblemDetailPage";
 import ProblemListPage from "./pages/ProblemListPage";
 import ProblemSetCreatePage from "./pages/ProblemSetCreatePage";
@@ -68,6 +69,42 @@ function getInitialTheme() {
     : "light";
 }
 
+// 주소에 맞는 브라우저 탭 제목을 정한다. 위에서부터 먼저 맞는 것을 쓴다
+const PAGE_TITLES = [
+  [/^\/$/, ""],
+  [/^\/login$/, "로그인"],
+  [/^\/signup$/, "회원가입"],
+  [/^\/problems$/, "문제 목록"],
+  [/^\/problems\/[^/]+\/submit$/, "코드 제출"],
+  [/^\/problems\/[^/]+\/submissions$/, "문제 제출 기록"],
+  [/^\/problems\/[^/]+$/, "문제"],
+  [/^\/submissions\/[^/]+$/, "제출 상세"],
+  [/^\/submissions$/, "제출 기록"],
+  [/^\/problem-sets\/new$/, "문제집 만들기"],
+  [/^\/problem-sets$/, "문제집"],
+  [/^\/code-review\/new$/, "코드 리뷰 요청"],
+  [/^\/code-review\/[^/]+$/, "코드 리뷰"],
+  [/^\/code-review$/, "코드 리뷰"],
+  [/^\/community\/write$/, "글쓰기"],
+  [/^\/community\/posts\/[^/]+\/edit$/, "글 수정"],
+  [/^\/community\/posts\/[^/]+$/, "게시글"],
+  [/^\/community$/, "커뮤니티"],
+  [/^\/leaderboard$/, "리더보드"],
+  [/^\/mypage$/, "마이페이지"],
+  [/^\/users\/[^/]+$/, "프로필"],
+  [/^\/admin/, "관리자"],
+];
+
+function getPageTitle(pathname) {
+  for (const [pattern, title] of PAGE_TITLES) {
+    if (pattern.test(pathname)) {
+      return title ? `${title} - CORTE` : "CORTE";
+    }
+  }
+
+  return "페이지를 찾을 수 없음 - CORTE";
+}
+
 function ProtectedRoute({ children, message }) {
   const location = useLocation();
 
@@ -100,6 +137,12 @@ function AppRoutes({ theme, accent, onToggleTheme, onChangeTheme, onChangeAccent
 
     onLoadServerTheme();
   }, [token, onLoadServerTheme]);
+
+  // 다른 화면으로 옮기면 탭 제목을 바꾸고 맨 위부터 보여준다
+  useEffect(() => {
+    document.title = getPageTitle(location.pathname);
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   return (
     <>
@@ -217,6 +260,7 @@ function AppRoutes({ theme, accent, onToggleTheme, onChangeTheme, onChangeAccent
           <Route path="workbooks/:id" element={<AdminWorkbookDetailPage />} />
           <Route path="github" element={<AdminGithubPage />} />
         </Route>
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>
   );
