@@ -116,3 +116,8 @@
 :root[data-theme="dark"] .decor-menu__text small {
   color: var(--dark-muted);
 }
+
+/* 배너의 위쪽 여백이 메인 영역 밖으로 빠져 헤더 아래에 흰 띠가 생기지 않게 한다 */
+:root:not([data-decor="none"]) .main-page {
+  display: flow-root;
+}
