@@ -1,1 +1,305 @@
 /* jazz 꾸미기 테마. 모든 규칙은 :root[data-decor="jazz"] 아래에 둔다 */
+/* 강조색(data-accent)과 다크 테마 규칙보다 우선하도록 앞에 html을 붙인다 */
+
+/* =========================
+  화면 전체 분위기
+========================= */
+
+/* 라이트: 해 질 녘 라벤더빛 배경과 진한 보라 강조색(흰 글자 대비 7:1) */
+html:root[data-decor="jazz"] {
+  --color-canvas-parchment: #f3f0fb;
+  --color-primary: #6d28d9;
+  --color-primary-focus: #7c3aed;
+  --color-primary-on-dark: #c4b5fd;
+  --color-on-primary: #ffffff;
+}
+
+/* 다크: 깊은 남색 밤하늘. 밝은 보라 버튼에는 어두운 글자를 쓴다 */
+html:root[data-decor="jazz"][data-theme="dark"] {
+  --color-canvas-parchment: #0b0a22;
+  --color-primary: #a78bfa;
+  --color-primary-focus: #c4b5fd;
+  --color-primary-on-dark: #c4b5fd;
+  --color-on-primary: #1e1036;
+
+  --dark-page: #0b0a22;
+  --dark-surface: #13112f;
+  --dark-surface-elevated: #18153a;
+  --dark-surface-soft: #241f4d;
+  --dark-border: #3a3470;
+  --dark-border-soft: #221d48;
+}
+
+/* 헤더: 보랏빛에서 검정으로 이어지고 아래에 얇은 금색 줄 */
+html:root[data-decor="jazz"] .header {
+  background: linear-gradient(90deg, #2a1660 0%, #120a2e 45%, #000000 100%);
+  box-shadow: inset 0 -1px 0 rgba(250, 204, 21, 0.55);
+}
+
+html:root[data-decor="jazz"][data-theme="dark"] .header {
+  border-bottom-color: rgba(250, 204, 21, 0.35);
+  background: linear-gradient(90deg, rgba(42, 22, 96, 0.94) 0%, rgba(11, 10, 34, 0.94) 55%, rgba(5, 4, 18, 0.94) 100%);
+}
+
+/* =========================
+  메인 배너
+========================= */
+
+:root[data-decor="jazz"] .jazz-banner {
+  position: relative;
+  width: min(100% - 48px, 980px);
+  min-height: 300px;
+  margin: 24px auto 0;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  padding: 40px 44px 76px;
+  box-sizing: border-box;
+  border: 1px solid rgba(250, 204, 21, 0.32);
+  border-radius: 24px;
+  /* 위는 깊은 파랑, 아래로 갈수록 보라와 분홍 노을 */
+  background: linear-gradient(
+    180deg,
+    #0b1036 0%,
+    #22196a 24%,
+    #4a2a8a 40%,
+    #8a3b96 54%,
+    #d4608f 66%,
+    #f3a28b 78%
+  );
+  box-shadow: 0 22px 50px rgba(76, 29, 149, 0.28);
+  color: #ffffff;
+}
+
+/* 글자 뒤를 살짝 어둡게 해서 하늘 위에서도 잘 읽히게 한다 */
+:root[data-decor="jazz"] .jazz-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse 60% 80% at 18% 30%, rgba(8, 6, 32, 0.55), transparent 70%);
+  pointer-events: none;
+}
+
+:root[data-decor="jazz"][data-theme="dark"] .jazz-banner {
+  border-color: rgba(250, 204, 21, 0.24);
+  box-shadow:
+    0 0 0 1px rgba(167, 139, 250, 0.16),
+    0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-decor="jazz"] .jazz-banner__scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+:root[data-decor="jazz"] .jazz-banner__twinkle {
+  fill: #fff7d6;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jazz-twinkle 3.2s ease-in-out infinite;
+}
+
+:root[data-decor="jazz"] .jazz-banner__staff {
+  stroke: rgba(253, 224, 71, 0.34);
+}
+
+:root[data-decor="jazz"] .jazz-banner__note {
+  fill: rgba(253, 230, 138, 0.8);
+  animation: jazz-float 4.5s ease-in-out infinite alternate;
+}
+
+:root[data-decor="jazz"] .jazz-banner__city-far {
+  fill: #3a2170;
+  opacity: 0.8;
+}
+
+:root[data-decor="jazz"] .jazz-banner__city-near {
+  fill: #170d33;
+}
+
+:root[data-decor="jazz"] .jazz-banner__windows {
+  fill: #fcd34d;
+  opacity: 0.85;
+}
+
+:root[data-decor="jazz"] .jazz-banner__glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jazz-breathe 4s ease-in-out infinite;
+}
+
+:root[data-decor="jazz"] .jazz-banner__lamp--second .jazz-banner__glow {
+  animation-delay: 1.6s;
+}
+
+:root[data-decor="jazz"] .jazz-banner__text {
+  position: relative;
+  z-index: 2;
+  max-width: 470px;
+}
+
+:root[data-decor="jazz"] .jazz-banner__eyebrow {
+  margin: 0 0 10px;
+  color: #fcd34d;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+:root[data-decor="jazz"] .jazz-banner h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(24px, 3.4vw, 34px);
+  font-weight: 700;
+  line-height: 1.3;
+  text-shadow: 0 2px 18px rgba(20, 10, 60, 0.6);
+}
+
+:root[data-decor="jazz"] .jazz-banner__text p:not(.jazz-banner__eyebrow) {
+  margin: 12px 0 22px;
+  color: rgba(237, 233, 254, 0.9);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* 가로등 불빛 같은 금색 버튼 */
+:root[data-decor="jazz"] .jazz-banner__link {
+  display: inline-flex;
+  align-items: center;
+  padding: 11px 22px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fde68a, #fbbf24 55%, #f59e0b);
+  color: #2a1450;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.45);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+:root[data-decor="jazz"] .jazz-banner__link:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 34px rgba(251, 191, 36, 0.7);
+}
+
+:root[data-decor="jazz"] .jazz-banner__link:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* 아래 가장자리의 피아노 건반. 흰 건반 22px, 7개(154px)마다 검은 건반 5개가 반복된다 */
+:root[data-decor="jazz"] .jazz-banner__keys {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  height: 26px;
+  border-top: 2px solid #fbbf24;
+  background:
+    linear-gradient(
+        90deg,
+        transparent 0 15px,
+        #14102a 15px 29px,
+        transparent 29px 37px,
+        #14102a 37px 51px,
+        transparent 51px 81px,
+        #14102a 81px 95px,
+        transparent 95px 103px,
+        #14102a 103px 117px,
+        transparent 117px 125px,
+        #14102a 125px 139px,
+        transparent 139px
+      )
+      top left / 154px 60% repeat-x,
+    repeating-linear-gradient(90deg, #f8f4ea 0 21px, #b8aecb 21px 22px);
+}
+
+/* =========================
+  좁은 화면
+========================= */
+
+@media (max-width: 720px) {
+  :root[data-decor="jazz"] .jazz-banner {
+    width: min(100% - 32px, 980px);
+    padding: 28px 22px 130px;
+  }
+
+  /* 좁은 화면에서는 그림을 아래쪽에만 두어 글자와 겹치지 않게 한다 */
+  :root[data-decor="jazz"] .jazz-banner__scene {
+    top: auto;
+    height: 190px;
+  }
+
+  :root[data-decor="jazz"] .jazz-banner__text {
+    max-width: none;
+  }
+
+  :root[data-decor="jazz"] .jazz-banner::before {
+    background: linear-gradient(180deg, rgba(8, 6, 32, 0.55), rgba(8, 6, 32, 0.15) 70%, transparent);
+  }
+
+  :root[data-decor="jazz"] .jazz-banner__staff,
+  :root[data-decor="jazz"] .jazz-banner__notes {
+    display: none;
+  }
+}
+
+/* =========================
+  움직임
+========================= */
+
+@keyframes jazz-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes jazz-float {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes jazz-breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(0.92);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+/* 움직임 줄이기를 켠 사용자에게는 멈춘 그림만 보여준다 */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-decor="jazz"] .jazz-banner__twinkle,
+  :root[data-decor="jazz"] .jazz-banner__note,
+  :root[data-decor="jazz"] .jazz-banner__glow {
+    animation: none;
+  }
+
+  :root[data-decor="jazz"] .jazz-banner__link {
+    transition: none;
+  }
+}
