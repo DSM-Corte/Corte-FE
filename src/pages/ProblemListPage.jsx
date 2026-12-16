@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Button from "../components/common/Button";
 import CollapsedProblemFilter from "../components/problems/CollapsedProblemFilter";
 import ProblemFilters from "../components/problems/ProblemFilters";
 import ProblemPagination from "../components/problems/ProblemPagination";
@@ -8,7 +9,7 @@ import ProblemTable from "../components/problems/ProblemTable";
 import useProblemList from "../hooks/useProblemList";
 import "./ProblemListPage.css";
 
-function ProblemListPage() {
+function ProblemListContent({ onRetry }) {
   const {
     error,
     loading,
@@ -57,8 +58,13 @@ function ProblemListPage() {
           onSubmit={submitSearch}
         />
 
+        {/* 불러오는 중이거나 실패했을 때는 0문제로 보이지 않게 숫자를 숨긴다 */}
         <p className="problem-count">
-          <strong>{pagination.totalCount.toLocaleString()}</strong>문제
+          {!loading && !error && (
+            <>
+              <strong>{pagination.totalCount.toLocaleString()}</strong>문제
+            </>
+          )}
         </p>
 
         <ProblemSort
@@ -67,7 +73,12 @@ function ProblemListPage() {
           onSort={updateSort}
         />
         {error ? (
-          <p role="alert">{error}</p>
+          <div className="problem-list-error" role="alert">
+            <p>{error}</p>
+            <Button variant="ghost" size="small" type="button" onClick={onRetry}>
+              다시 시도
+            </Button>
+          </div>
         ) : loading ? (
           <p className="problem-list-loading" role="status">문제를 불러오는 중입니다.</p>
         ) : (
@@ -80,6 +91,18 @@ function ProblemListPage() {
         />}
       </section>
     </main>
+  );
+}
+
+// 다시 시도하면 목록 화면을 새로 그려 문제 목록을 처음부터 다시 불러온다
+function ProblemListPage() {
+  const [retryCount, setRetryCount] = useState(0);
+
+  return (
+    <ProblemListContent
+      key={retryCount}
+      onRetry={() => setRetryCount((count) => count + 1)}
+    />
   );
 }
 

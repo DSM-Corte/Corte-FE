@@ -62,17 +62,15 @@ function ProblemDetailPage() {
     <main className="problem-detail">
       <header className="problem-detail__bar">
         <div className="problem-detail__bar-inner">
+          {/* 바로 아래에 큰 제목이 있어 이 줄에는 돌아가기 링크만 둔다 */}
           <Link to="/problems" className="problem-detail__back">
             문제 목록
           </Link>
-          <span className="problem-detail__bar-title">
-            {problem.id}. {problem.title}
-          </span>
         </div>
       </header>
 
       <section className="problem-detail__hero">
-        <p className="problem-detail__eyebrow">Problem {problem.id}</p>
+        <p className="problem-detail__eyebrow">문제 {problem.id}</p>
         <h1>{problem.title}</h1>
         <div className="problem-detail__meta">
           <Link
@@ -116,16 +114,19 @@ function ProblemDetailPage() {
             </Link>
           </section>
 
-          <section className="problem-detail__tag-card">
-            <h2>태그</h2>
-            <div className="detail-tag-list">
-              {problem.tags.map((tag) => (
-                <Link to={`/problems?tag=${encodeURIComponent(tag)}`} key={tag}>
-                  {tag}
-                </Link>
-              ))}
-            </div>
-          </section>
+          {/* 태그가 없으면 빈 카드를 보여주지 않는다 */}
+          {problem.tags.length > 0 && (
+            <section className="problem-detail__tag-card">
+              <h2>태그</h2>
+              <div className="detail-tag-list">
+                {problem.tags.map((tag) => (
+                  <Link to={`/problems?tag=${encodeURIComponent(tag)}`} key={tag}>
+                    {tag}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
         </aside>
       </section>
     </main>

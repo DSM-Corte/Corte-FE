@@ -20,6 +20,9 @@ function ProblemSetCreatePage() {
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  // 문제 목록을 못 불러왔을 때 문제 선택 칸에 보여줄 문구
+  const [loadError, setLoadError] = useState("");
+  const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
     if (!isAuthenticated()) {
@@ -36,11 +39,13 @@ function ProblemSetCreatePage() {
     let ignore = false;
 
     async function fetchProblems() {
+      setLoadError("");
+
       try {
         const result = await getWorkbookProblemCatalog();
         if (!ignore) setProblems(result);
       } catch (error) {
-        if (!ignore) setMessage(error.message);
+        if (!ignore) setLoadError(error.message || "문제 목록을 불러오지 못했습니다.");
       } finally {
         if (!ignore) setIsLoading(false);
       }
@@ -51,7 +56,7 @@ function ProblemSetCreatePage() {
     return () => {
       ignore = true;
     };
-  }, [navigate]);
+  }, [navigate, reloadCount]);
 
   const filteredProblems = useMemo(() => {
     const normalizedKeyword = normalize(keyword);
@@ -89,6 +94,13 @@ function ProblemSetCreatePage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+
+    // 문제를 하나도 고르지 않았으면 서버에 보내지 않는다
+    if (selectedProblemIds.size === 0) {
+      setMessage("문제를 한 개 이상 선택해주세요.");
+      return;
+    }
+
     setIsSaving(true);
     setMessage("");
 
@@ -159,7 +171,11 @@ function ProblemSetCreatePage() {
             )}
           </div>
 
-          {message && <p className="problem-set-create-message">{message}</p>}
+          {message && (
+            <p className="problem-set-create-message" role="alert">
+              {message}
+            </p>
+          )}
 
           <div className="problem-set-create-actions">
             <Link to="/problem-sets">취소</Link>
@@ -185,6 +201,27 @@ function ProblemSetCreatePage() {
             aria-label="문제집에 추가할 문제 검색"
           />
 
+          {/* 버튼 스타일이 목록 버튼과 섞이지 않게 목록 밖에 둔다 */}
+          {loadError && (
+            <div className="problem-set-picker-empty" role="alert">
+              <p>{loadError}</p>
+              <Button
+                variant="ghost"
+                size="small"
+                type="button"
+                onClick={() => setReloadCount((count) => count + 1)}
+              >
+                다시 시도
+              </Button>
+            </div>
+          )}
+
+          {!loadError && filteredProblems.length === 0 && (
+            <p className="problem-set-picker-empty">
+              {keyword.trim() ? "검색 결과가 없습니다." : "선택할 수 있는 문제가 없습니다."}
+            </p>
+          )}
+
           <div className="problem-set-picker-list">
             {filteredProblems.map((problem) => {
               const isSelected = selectedProblemIds.has(problem.id);
@@ -193,6 +230,7 @@ function ProblemSetCreatePage() {
                 <button
                   type="button"
                   className={isSelected ? "is-selected" : ""}
+                  aria-pressed={isSelected}
                   onClick={() => toggleProblem(problem.id)}
                   key={problem.id}
                 >

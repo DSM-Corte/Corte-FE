@@ -16,6 +16,27 @@
   font-size: var(--font-size-tagline);
 }
 
+.problem-list-error {
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-divider-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  color: var(--color-error);
+  font-size: var(--font-size-caption);
+  text-align: center;
+}
+
+.problem-list-error p {
+  margin: 0;
+}
+
 .problem-filter {
   min-height: calc(100vh - var(--global-nav-height));
   padding: var(--space-xl) var(--space-lg);
@@ -689,6 +710,8 @@
 }
 
 .problem-count {
+  /* 숫자를 숨겨도 아래 내용이 위로 올라오지 않게 한 줄 높이를 남긴다 */
+  min-height: 1.5em;
   margin-top: var(--space-xxl);
   color: var(--color-primary);
   font-size: var(--font-size-body);

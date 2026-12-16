@@ -97,6 +97,17 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* 불러오기 실패: 문구 아래에 다시 시도 버튼을 둔다 */
+.problem-sets-empty--error {
+  flex-direction: column;
+  gap: var(--space-sm);
+  color: var(--color-error);
+}
+
+.problem-sets-empty--error p {
+  margin: 0;
+}
+
 .problem-sets-state {
   min-height: calc(100vh - var(--global-nav-height));
   display: flex;
@@ -198,6 +209,12 @@
 .problem-set-problems {
   display: grid;
   gap: var(--space-xs);
+}
+
+.problem-set-problems__empty {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-caption);
 }
 
 .problem-set-problems a {
@@ -458,4 +475,28 @@
   .problem-set-picker-list button small {
     grid-column: 2;
   }
+}
+
+/* 문제 선택 칸의 검색 결과 없음, 불러오기 실패 */
+.problem-set-picker-empty {
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin: 0;
+  border: 1px dashed var(--color-hairline);
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
+  font-size: var(--font-size-caption);
+  text-align: center;
+}
+
+.problem-set-picker-empty[role="alert"] {
+  color: var(--color-error);
+}
+
+.problem-set-picker-empty p {
+  margin: 0;
 }

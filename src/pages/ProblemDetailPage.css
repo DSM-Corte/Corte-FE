@@ -25,12 +25,6 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.problem-detail__bar-title {
-  color: var(--color-ink);
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-bold);
-}
-
 .problem-detail__hero {
   min-height: 220px;
   display: flex;

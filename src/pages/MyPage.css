@@ -337,14 +337,14 @@
   }
 }
 
-.mypage-activity__tabs,
-.mypage-activity__pagination {
+.mypage-activity__tabs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-sm);
 }
-.mypage-activity button {
+/* 탭 버튼에만 적용해서 아래 공통 페이지 버튼 모양을 덮지 않게 한다 */
+.mypage-activity__tabs button {
   padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-sm);
@@ -352,18 +352,14 @@
   color: var(--color-body);
   cursor: pointer;
 }
-.mypage-activity button[aria-pressed="true"] {
+.mypage-activity__tabs button[aria-pressed="true"] {
   border-color: var(--color-primary);
   color: var(--color-primary);
 }
-.mypage-activity button:focus-visible,
+.mypage-activity__tabs button:focus-visible,
 .mypage-activity a:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 3px;
-}
-.mypage-activity button:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 .mypage-activity__list {
   list-style: none;
@@ -395,9 +391,6 @@
 .mypage-activity__list span {
   color: var(--color-muted);
   font-size: var(--font-size-caption);
-}
-.mypage-activity__pagination {
-  justify-content: flex-end;
 }
 
 .mypage-analysis__summary,
