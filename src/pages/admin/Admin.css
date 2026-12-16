@@ -1,7 +1,7 @@
 .admin {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: var(--space-xl) 16px var(--space-section);
+  min-height: calc(100vh - var(--global-nav-height));
+  padding: var(--space-xxl) max(24px, calc((100% - 1160px) / 2)) var(--space-section);
+  background: var(--color-canvas-parchment);
   color: var(--color-ink);
 }
 
@@ -16,14 +16,20 @@
   font-weight: var(--font-weight-bold);
 }
 
-/* 다른 화면 제목(커뮤니티, 문제 목록)과 같은 크기로 맞춘다 */
 .admin__head h1 {
-  margin: 0 0 var(--space-lg);
+  margin: 0;
   color: var(--color-ink);
   font-size: var(--font-size-display-lg);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
   letter-spacing: 0;
+}
+
+.admin__description {
+  margin: var(--space-sm) 0 var(--space-lg);
+  color: var(--color-muted);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }
 
 .admin__menu {
@@ -34,8 +40,9 @@
 
 .admin__menu-link {
   padding: var(--space-xs) var(--space-md);
-  border: 1px solid var(--color-hairline);
+  border: 1px solid var(--color-divider-soft);
   border-radius: var(--radius-pill);
+  background: var(--color-canvas);
   color: var(--color-ink);
   text-decoration: none;
 }
@@ -49,8 +56,8 @@
 .admin-panel {
   margin-bottom: var(--space-lg);
   padding: var(--space-lg);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-divider-soft);
+  border-radius: var(--radius-md);
   background: var(--color-canvas);
 }
 
