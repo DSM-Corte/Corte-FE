@@ -69,7 +69,6 @@
   .community-type-tabs button,
   .community-filter-context,
   .community-table,
-  .community-pagination__controls button,
   .community-title-field input,
   .community-write-meta-fields select,
   .community-problem-search__input,
@@ -156,10 +155,8 @@
 
 :root[data-theme="dark"] :where(
   .main-hero__actions a:last-child,
-  .community-search button,
   .community-type-tabs button.is-active,
   .community-table__row--head,
-  .community-pagination__controls button:hover:not(:disabled),
   .board-editor-tool:hover,
   .problem-table__row--head,
   .problem-pagination,

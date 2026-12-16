@@ -324,6 +324,58 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* 실패 메시지는 오류 색으로 구분한다 */
+.community-write-message--error,
+:root[data-theme="dark"] .community-write-message--error {
+  color: var(--color-error);
+}
+
+/* 저장하지 않고 나갈 때 묻는 확인창 */
+.community-leave-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--space-xl);
+}
+
+.community-leave-dialog__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+}
+
+.community-leave-dialog__panel {
+  position: relative;
+  width: min(100%, 400px);
+  padding: var(--space-xl);
+  border: 1px solid var(--color-divider-soft);
+  border-radius: var(--radius-lg);
+  background: var(--color-canvas);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.28);
+}
+
+.community-leave-dialog__panel h2 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-tagline);
+}
+
+.community-leave-dialog__panel p {
+  margin: var(--space-sm) 0 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-body);
+}
+
+.community-leave-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  margin-top: var(--space-lg);
+}
+
 .community-image-input {
   position: fixed;
   width: 1px;
@@ -579,6 +631,11 @@
   border-radius: var(--radius-lg);
   background: var(--color-canvas);
   box-shadow: 0 32px 90px rgba(0, 0, 0, 0.28);
+}
+
+/* 열릴 때 창 자체에 포커스를 줘서 테두리는 숨긴다 */
+.code-run-modal__panel:focus {
+  outline: none;
 }
 
 .code-run-modal__header {

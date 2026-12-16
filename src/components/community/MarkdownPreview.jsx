@@ -189,7 +189,7 @@ function MarkdownCodeBlock({ code, language, index, onRunSnippet }) {
               })
             }
           >
-            Run Code
+            코드 실행
           </button>
         )}
       </div>

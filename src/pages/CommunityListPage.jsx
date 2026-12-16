@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useSearchParams } from "react-router";
 import { BOARD_POST_TYPES, getBoardPostList } from "../api/BoardApi";
+import Button from "../components/common/Button";
+import Pagination from "../components/common/Pagination";
 import "./CommunityListPage.css";
 
 const sortOptions = [
@@ -21,29 +23,35 @@ function formatPostDate(value) {
   }).format(new Date(value));
 }
 
-function getVisiblePages(currentPage, totalPages) {
-  const pageCount = Math.min(5, totalPages);
-  const startPage = Math.min(
-    Math.max(currentPage - Math.floor(pageCount / 2), 1),
-    Math.max(totalPages - pageCount + 1, 1),
-  );
+const PAGE_SIZE = 8;
 
-  return Array.from({ length: pageCount }, (_, index) => startPage + index);
+// 주소에 없거나 잘못된 글 종류는 일반 글로 본다
+function getValidPostType(value) {
+  for (const type of BOARD_POST_TYPES) {
+    if (type.key === value) {
+      return value;
+    }
+  }
+
+  return "general";
 }
 
 function CommunityListPage() {
-  const [searchParams] = useSearchParams();
+  const location = useLocation();
+  // 탭, 검색어, 정렬, 페이지를 주소에 둬서 뒤로 가기로 돌아와도 그대로 보이게 한다
+  const [searchParams, setSearchParams] = useSearchParams();
   const linkedProblemId = searchParams.get("problemId") ?? "";
   const hasProblemFilter = Boolean(linkedProblemId);
-  const [keywordInput, setKeywordInput] = useState("");
-  const [keyword, setKeyword] = useState("");
-  const [postType, setPostType] = useState("general");
-  const [sortKey, setSortKey] = useState("latest");
+  const keyword = searchParams.get("keyword") ?? "";
+  const postType = getValidPostType(searchParams.get("type"));
+  const currentPage = Math.max(Number(searchParams.get("page")) || 1, 1);
+  const [keywordInput, setKeywordInput] = useState(keyword);
+  const [prevKeyword, setPrevKeyword] = useState(keyword);
   const [pagination, setPagination] = useState({
     items: [],
     totalCount: 0,
     currentPage: 1,
-    pageSize: 8,
+    pageSize: PAGE_SIZE,
     totalPages: 1,
     startIndex: 0,
     endIndex: 0,
@@ -52,16 +60,30 @@ function CommunityListPage() {
   });
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [reloadCount, setReloadCount] = useState(0);
 
-  const visiblePages = useMemo(
-    () => getVisiblePages(pagination.currentPage, pagination.totalPages),
-    [pagination.currentPage, pagination.totalPages],
-  );
   const effectivePostType = hasProblemFilter ? "problem" : postType;
   const isProblemPostType = effectivePostType === "problem";
   const currentSortOptions = isProblemPostType
     ? [...sortOptions, problemSortOption]
     : sortOptions;
+
+  // 주소의 정렬값이 지금 탭에서 쓸 수 없으면 최신순으로 본다
+  let sortKey = "latest";
+  for (const option of currentSortOptions) {
+    if (option.key === searchParams.get("sort")) {
+      sortKey = option.key;
+    }
+  }
+
+  // 뒤로 가기 등으로 주소의 검색어가 바뀌면 입력창도 맞춘다
+  if (keyword !== prevKeyword) {
+    setPrevKeyword(keyword);
+    setKeywordInput(keyword);
+  }
+
+  // 지금 목록 주소. 상세에서 돌아올 때 쓴다
+  const listUrl = location.pathname + location.search;
 
   useEffect(() => {
     let ignore = false;
@@ -76,8 +98,8 @@ function CommunityListPage() {
           type: effectivePostType,
           problemId: linkedProblemId,
           sortKey,
-          page: pagination.currentPage,
-          pageSize: pagination.pageSize,
+          page: currentPage,
+          pageSize: PAGE_SIZE,
         });
 
         if (!ignore) {
@@ -104,17 +126,40 @@ function CommunityListPage() {
     effectivePostType,
     linkedProblemId,
     sortKey,
-    pagination.currentPage,
-    pagination.pageSize,
+    currentPage,
+    reloadCount,
   ]);
+
+  // 바꿀 값만 주소에 반영한다. 기본값이면 주소에서 뺀다
+  function updateListParams(changes) {
+    setSearchParams(
+      (currentParams) => {
+        const nextParams = new URLSearchParams(currentParams);
+
+        for (const key of Object.keys(changes)) {
+          const value = changes[key];
+
+          if (value === "" || value === null) {
+            nextParams.delete(key);
+          } else {
+            nextParams.set(key, String(value));
+          }
+        }
+
+        return nextParams;
+      },
+      { replace: true },
+    );
+  }
 
   function handleSearchSubmit(event) {
     event.preventDefault();
-    setKeyword(keywordInput);
-    setPagination((currentPagination) => ({
-      ...currentPagination,
-      currentPage: 1,
-    }));
+    updateListParams({ keyword: keywordInput.trim(), page: null });
+  }
+
+  function handleSearchReset() {
+    setKeywordInput("");
+    updateListParams({ keyword: null, page: null });
   }
 
   function handleTypeChange(nextType) {
@@ -122,29 +167,31 @@ function CommunityListPage() {
       return;
     }
 
-    setPostType(nextType);
-    setSortKey((currentSortKey) =>
-      nextType === "problem" || currentSortKey !== "problem" ? currentSortKey : "latest",
-    );
-    setPagination((currentPagination) => ({
-      ...currentPagination,
-      currentPage: 1,
-    }));
+    let nextSort = sortKey;
+
+    // 관련 문제순은 문제 글 탭에서만 쓴다
+    if (nextType !== "problem" && sortKey === "problem") {
+      nextSort = "latest";
+    }
+
+    updateListParams({
+      type: nextType === "general" ? null : nextType,
+      sort: nextSort === "latest" ? null : nextSort,
+      page: null,
+    });
   }
 
   function handleSortChange(event) {
-    setSortKey(event.target.value);
-    setPagination((currentPagination) => ({
-      ...currentPagination,
-      currentPage: 1,
-    }));
+    const nextSort = event.target.value;
+
+    updateListParams({
+      sort: nextSort === "latest" ? null : nextSort,
+      page: null,
+    });
   }
 
   function handlePageChange(nextPage) {
-    setPagination((currentPagination) => ({
-      ...currentPagination,
-      currentPage: nextPage,
-    }));
+    updateListParams({ page: nextPage === 1 ? null : nextPage });
   }
 
   return (
@@ -173,6 +220,7 @@ function CommunityListPage() {
             </svg>
             <input
               value={keywordInput}
+              aria-label="게시글 검색어"
               onChange={(event) => setKeywordInput(event.target.value)}
               placeholder={
                 hasProblemFilter
@@ -182,7 +230,9 @@ function CommunityListPage() {
                   : "게시글 또는 작성자 검색..."
               }
             />
-            <button type="submit">검색</button>
+            <Button type="submit" size="small" variant="outline">
+              검색
+            </Button>
           </form>
 
           <label className="community-sort">
@@ -242,10 +292,27 @@ function CommunityListPage() {
           </div>
 
           {isLoading ? (
-            <div className="community-table__empty">게시글을 불러오는 중입니다.</div>
+            <div className="community-table__empty" role="status">
+              게시글을 불러오는 중입니다.
+            </div>
           ) : hasError ? (
+            <div className="community-table__empty community-table__empty--error" role="alert">
+              <p>게시글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
+              <Button
+                type="button"
+                size="small"
+                variant="outline"
+                onClick={() => setReloadCount((count) => count + 1)}
+              >
+                다시 시도
+              </Button>
+            </div>
+          ) : pagination.items.length === 0 && keyword ? (
             <div className="community-table__empty">
-              게시글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
+              <p>&apos;{keyword}&apos; 검색 결과가 없습니다.</p>
+              <Button type="button" size="small" variant="outline" onClick={handleSearchReset}>
+                검색 초기화
+              </Button>
             </div>
           ) : pagination.items.length === 0 ? (
             <div className="community-table__empty">표시할 게시글이 없습니다.</div>
@@ -253,6 +320,7 @@ function CommunityListPage() {
             pagination.items.map((post, index) => (
               <Link
                 to={`/community/posts/${post.id}`}
+                state={{ listUrl }}
                 className="community-table__row community-table__row--link"
                 key={post.id}
               >
@@ -287,45 +355,20 @@ function CommunityListPage() {
           )}
         </section>
 
-        <nav className="community-pagination" aria-label="커뮤니티 페이지">
+        <div className="community-pagination">
           <p>
             {pagination.totalCount === 0
               ? "게시글 없음"
               : `${pagination.startIndex}-${pagination.endIndex} / ${pagination.totalCount}`}
           </p>
 
-          <div className="community-pagination__controls">
-            <button
-              type="button"
-              disabled={!pagination.hasPreviousPage}
-              onClick={() => handlePageChange(pagination.currentPage - 1)}
-              aria-label="이전 페이지"
-            >
-              ‹
-            </button>
-
-            {visiblePages.map((page) => (
-              <button
-                type="button"
-                className={page === pagination.currentPage ? "is-active" : ""}
-                onClick={() => handlePageChange(page)}
-                aria-current={page === pagination.currentPage ? "page" : undefined}
-                key={page}
-              >
-                {page}
-              </button>
-            ))}
-
-            <button
-              type="button"
-              disabled={!pagination.hasNextPage}
-              onClick={() => handlePageChange(pagination.currentPage + 1)}
-              aria-label="다음 페이지"
-            >
-              ›
-            </button>
-          </div>
-        </nav>
+          <Pagination
+            currentPage={pagination.currentPage}
+            totalPages={pagination.totalPages}
+            onPageChange={handlePageChange}
+            label="커뮤니티 페이지"
+          />
+        </div>
       </section>
     </main>
   );

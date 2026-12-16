@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { runSnippetCode } from "../../api/SubmissionApi";
 import Button from "../common/Button";
 
@@ -7,6 +7,26 @@ function CodeRunModal({ snippet, onClose }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [isRunning, setIsRunning] = useState(false);
+  const panelRef = useRef(null);
+
+  // 열리면 창에 포커스를 주고, 닫히면 열었던 버튼으로 포커스를 돌려준다
+  useEffect(() => {
+    const opener = document.activeElement;
+
+    panelRef.current?.focus();
+
+    return () => {
+      if (opener instanceof HTMLElement) {
+        opener.focus();
+      }
+    };
+  }, []);
+
+  function handleKeyDown(event) {
+    if (event.key === "Escape") {
+      onClose();
+    }
+  }
 
   if (!snippet) {
     return null;
@@ -40,10 +60,13 @@ function CodeRunModal({ snippet, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label="코드블록 실행"
+        tabIndex={-1}
+        ref={panelRef}
+        onKeyDown={handleKeyDown}
       >
         <header className="code-run-modal__header">
           <div>
-            <p>Code Runner</p>
+            <p>코드 실행</p>
             <h2>{snippet.title}</h2>
           </div>
           <button
@@ -68,7 +91,7 @@ function CodeRunModal({ snippet, onClose }) {
 
           <section className="code-run-modal__terminal">
             <label>
-              <span>stdin</span>
+              <span>입력</span>
               <textarea
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
@@ -89,7 +112,7 @@ function CodeRunModal({ snippet, onClose }) {
 
             <div className="code-run-modal__output" aria-live="polite">
               <div className="code-run-modal__output-top">
-                <span>stdout</span>
+                <span>출력</span>
                 {result && <small>{result.runtimeMs}ms</small>}
               </div>
               <pre>{error || result?.output || "아직 실행 결과가 없습니다."}</pre>

@@ -136,7 +136,7 @@ function MainPage() {
               <p>Notice</p>
               <h2>공지</h2>
             </div>
-            <Link to="/community">더 보기</Link>
+            <Link to="/community?type=notice">더 보기</Link>
           </div>
 
           <div className="main-post-list">
@@ -148,7 +148,12 @@ function MainPage() {
               <p className="main-empty">등록된 공지가 없습니다.</p>
             ) : (
               notices.map((post) => (
-                <Link to={`/community/posts/${post.id}`} className="main-post" key={post.id}>
+                <Link
+                  to={`/community/posts/${post.id}`}
+                  state={{ listUrl: "/community?type=notice" }}
+                  className="main-post"
+                  key={post.id}
+                >
                   <strong>{post.title}</strong>
                   <span>{formatDate(post.createdAt)}</span>
                 </Link>

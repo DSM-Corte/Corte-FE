@@ -208,7 +208,7 @@ function PostComments({ postId }) {
             to="/login"
             state={{
               from: `/community/posts/${postId}`,
-              message: "댓글을 작성하려면 먼저 로그인해주세요.",
+              message: "댓글을 작성하려면 먼저 로그인해 주세요.",
             }}
           >
             로그인
