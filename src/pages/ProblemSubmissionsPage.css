@@ -341,6 +341,11 @@
   white-space: pre-wrap;
 }
 
+.ai-review > span:first-child {
+  display: block;
+  margin-bottom: 12px;
+}
+
 .ai-review__button {
   min-height: 36px;
   padding: 0 var(--space-md);

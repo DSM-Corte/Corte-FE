@@ -4,7 +4,10 @@ import Input from "../common/Input";
 function ProblemSearchForm({ value, onChange, onSubmit }) {
   return (
     <form className="problem-search" role="search" onSubmit={onSubmit}>
-      <span aria-hidden="true">⌕</span>
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </svg>
       <Input
         className="problem-search__input"
         value={value}
