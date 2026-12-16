@@ -46,7 +46,7 @@ function AdminLayout() {
     <AdminGuard>
       <main className="admin">
         <header className="admin__head">
-          <p className="admin__eyebrow">Admin</p>
+          <p className="admin__eyebrow">관리자</p>
           <h1>관리자 페이지</h1>
           <nav className="admin__menu" aria-label="관리자 메뉴">
             {adminMenus.map((menu) => (

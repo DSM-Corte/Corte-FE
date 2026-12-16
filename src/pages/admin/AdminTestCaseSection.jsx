@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { createTestCase, deleteTestCase, listTestCases, updateTestCase } from "../../api/AdminApi";
 import Button from "../../components/common/Button";
+import Input from "../../components/common/Input";
+import AdminMessage from "./AdminMessage";
 
 function createEmptyCase(position) {
   return { input: "", expectedOutput: "", publicExample: false, position: String(position) };
@@ -23,7 +25,7 @@ function TestCaseFields({ value, onChange }) {
       <div className="admin-case__options">
         <label>
           순서
-          <input className="input" type="number" min="0" required value={value.position}
+          <Input type="number" min="0" required value={value.position}
             onChange={(event) => onChange({ ...value, position: event.target.value })} />
         </label>
         <label className="admin-case__check">
@@ -53,8 +55,9 @@ function AdminTestCaseSection({ problemId }) {
   const [newCase, setNewCase] = useState(createEmptyCase(0));
   const [editingId, setEditingId] = useState(null);
   const [editingCase, setEditingCase] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+  // 처리 중인 요청 이름("create", "update", "delete-3"). 누른 버튼만 로딩으로 보여준다
+  const [busyAction, setBusyAction] = useState(null);
+  const [message, setMessage] = useState(null);
 
   useEffect(() => {
     let ignore = false;
@@ -81,27 +84,27 @@ function AdminTestCaseSection({ problemId }) {
   }
 
   // 저장·삭제 요청 하나를 처리한다. 처리 중에는 다른 버튼을 막고, 실패하면 입력값을 그대로 둔다
-  async function run(action, successMessage) {
-    if (busy) return false;
-    setBusy(true);
-    setMessage("");
+  async function run(actionName, action, successMessage) {
+    if (busyAction !== null) return false;
+    setBusyAction(actionName);
+    setMessage(null);
 
     try {
       await action();
-      setMessage(successMessage);
+      setMessage({ text: successMessage, isError: false });
       reload();
       return true;
     } catch (error) {
-      setMessage(error.message);
+      setMessage({ text: error.message, isError: true });
       return false;
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   }
 
   async function handleCreate(event) {
     event.preventDefault();
-    const ok = await run(() => createTestCase(problemId, toRequest(newCase)), "테스트케이스를 추가했습니다.");
+    const ok = await run("create", () => createTestCase(problemId, toRequest(newCase)), "테스트케이스를 추가했습니다.");
 
     if (ok) {
       setNewCase(createEmptyCase(Number(newCase.position) + 1));
@@ -110,7 +113,7 @@ function AdminTestCaseSection({ problemId }) {
 
   async function handleUpdate(event) {
     event.preventDefault();
-    const ok = await run(() => updateTestCase(problemId, editingId, toRequest(editingCase)), "테스트케이스를 저장했습니다.");
+    const ok = await run("update", () => updateTestCase(problemId, editingId, toRequest(editingCase)), "테스트케이스를 저장했습니다.");
 
     if (ok) {
       setEditingId(null);
@@ -120,7 +123,7 @@ function AdminTestCaseSection({ problemId }) {
 
   function handleDelete(testCase) {
     if (!window.confirm(`순서 ${testCase.position} 테스트케이스를 삭제할까요?`)) return;
-    run(() => deleteTestCase(problemId, testCase.id), "테스트케이스를 삭제했습니다.");
+    run(`delete-${testCase.id}`, () => deleteTestCase(problemId, testCase.id), "테스트케이스를 삭제했습니다.");
   }
 
   function startEdit(testCase) {
@@ -133,6 +136,8 @@ function AdminTestCaseSection({ problemId }) {
     });
   }
 
+  const isBusy = busyAction !== null;
+
   return (
     <section className="admin-panel">
       <div className="admin-panel__head">
@@ -143,15 +148,15 @@ function AdminTestCaseSection({ problemId }) {
         채점은 출력이 바이트 단위로 정확히 같아야 정답입니다. 기대 출력 끝의 줄바꿈까지 확인해 주세요.
       </p>
 
-      {message && <p className="admin-message" role="status">{message}</p>}
+      <AdminMessage message={message} />
       {result.loading && <p role="status">테스트케이스를 불러오는 중입니다.</p>}
       {result.error && (
         <div className="admin-error" role="alert">
-          <p>{result.error}</p>
+          <p>테스트케이스를 불러오지 못했습니다. {result.error}</p>
           <Button variant="ghost" size="small" type="button" onClick={reload}>다시 불러오기</Button>
         </div>
       )}
-      {result.cases && result.cases.length === 0 && <p>아직 테스트케이스가 없습니다.</p>}
+      {result.cases && result.cases.length === 0 && <p className="admin-empty">아직 테스트케이스가 없습니다.</p>}
 
       {result.cases && result.cases.length > 0 && (
         <ul className="admin-case-list">
@@ -161,8 +166,8 @@ function AdminTestCaseSection({ problemId }) {
                 <form onSubmit={handleUpdate}>
                   <TestCaseFields value={editingCase} onChange={setEditingCase} />
                   <div className="admin-form__actions">
-                    <Button type="submit" size="small" loading={busy}>저장</Button>
-                    <Button variant="ghost" size="small" type="button" disabled={busy}
+                    <Button type="submit" size="small" loading={busyAction === "update"} disabled={isBusy}>저장</Button>
+                    <Button variant="ghost" size="small" type="button" disabled={isBusy}
                       onClick={() => { setEditingId(null); setEditingCase(null); }}>
                       취소
                     </Button>
@@ -181,11 +186,12 @@ function AdminTestCaseSection({ problemId }) {
                     <pre aria-label="기대 출력">{testCase.expectedOutput}</pre>
                   </div>
                   <div className="admin-form__actions">
-                    <Button variant="ghost" size="small" type="button" disabled={busy || editingId !== null}
+                    <Button variant="ghost" size="small" type="button" disabled={isBusy || editingId !== null}
                       onClick={() => startEdit(testCase)}>
                       수정
                     </Button>
-                    <Button variant="ghost" size="small" type="button" disabled={busy || editingId !== null}
+                    <Button variant="ghost" size="small" type="button" className="admin-danger-button"
+                      loading={busyAction === `delete-${testCase.id}`} disabled={isBusy || editingId !== null}
                       onClick={() => handleDelete(testCase)}>
                       삭제
                     </Button>
@@ -198,10 +204,10 @@ function AdminTestCaseSection({ problemId }) {
       )}
 
       <form className="admin-case admin-case--new" onSubmit={handleCreate}>
-        <h3>새 테스트케이스</h3>
+        <h3 className="admin-subheading">새 테스트케이스</h3>
         <TestCaseFields value={newCase} onChange={setNewCase} />
         <div className="admin-form__actions">
-          <Button type="submit" size="small" loading={busy}>추가</Button>
+          <Button type="submit" loading={busyAction === "create"} disabled={isBusy}>추가</Button>
         </div>
       </form>
     </section>
