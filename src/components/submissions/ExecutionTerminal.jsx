@@ -39,7 +39,7 @@ function ExecutionTerminal({
             <span />
             <span />
           </div>
-          <strong>COTRE Terminal</strong>
+          <strong>CORTE Terminal</strong>
           <Button
             type="button"
             variant="ghost"

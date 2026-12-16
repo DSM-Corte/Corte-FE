@@ -16,7 +16,7 @@ import "./CommunityWritePage.css";
 
 const IMAGE_UPLOAD_MAX_BYTES = 3 * 1024 * 1024;
 
-const starterMarkdown = `# COTRE 풀이 기록
+const starterMarkdown = `# CORTE 풀이 기록
 
 문제를 풀면서 접근 방식, 막혔던 부분, 개선할 수 있는 부분을 정리해보세요.
 
@@ -30,7 +30,7 @@ const starterMarkdown = `# COTRE 풀이 기록
 
 \`\`\`python
 def greet(name):
-    return f"Hello, {name}! Welcome to COTRE."
+    return f"Hello, {name}! Welcome to CORTE."
 
 print(greet("Developer"))
 \`\`\`
@@ -83,7 +83,7 @@ function getInsertion(type, selectedText) {
       selectLength: text ? 0 : 6,
     },
     code: {
-      value: `\n\n\`\`\`javascript\n${text || "console.log(\"Hello COTRE\");"}\n\`\`\`\n\n`,
+      value: `\n\n\`\`\`javascript\n${text || "console.log(\"Hello CORTE\");"}\n\`\`\`\n\n`,
       selectStart: 16,
       selectLength: text ? 0 : 27,
     },

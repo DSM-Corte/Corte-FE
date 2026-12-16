@@ -26,7 +26,7 @@ function createTerminalLine(type, text) {
 
 function createInitialTerminalLines() {
   return [
-    createTerminalLine("system", "COTRE runner ready."),
+    createTerminalLine("system", "CORTE runner ready."),
     createTerminalLine(
       "muted",
       "stdin에 입력값을 작성한 뒤 입력 실행을 누르세요. 입력은 실행 전에 한 번에 전달됩니다.",

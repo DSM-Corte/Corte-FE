@@ -46,7 +46,7 @@ function SignupPage() {
   return (
     <AuthLayout showBrand={false} showFooter={false}>
       <AuthCard
-        title="COTRE 계정 생성"
+        title="CORTE 계정 생성"
         description="실력을 증명하고 최고의 엔지니어들과 함께 성장하세요."
       >
         <form className="auth-form" onSubmit={handleSubmit}>
@@ -118,7 +118,7 @@ function SignupPage() {
         </p>
 
         <p className="auth-terms">
-          가입함으로써 COTRE의 서비스 이용약관 및 개인정보 처리방침에 동의하게
+          가입함으로써 CORTE의 서비스 이용약관 및 개인정보 처리방침에 동의하게
           됩니다.
         </p>
       </AuthCard>

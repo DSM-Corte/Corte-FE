@@ -41,7 +41,7 @@ function LoginPage() {
   return (
     <AuthLayout>
       <AuthCard
-        title="COTRE에 로그인하세요"
+        title="CORTE에 로그인하세요"
         description="코드 리뷰와 성장의 생태계에 다시 오신 것을 환영합니다."
       >
         <form className="auth-form" onSubmit={handleSubmit}>

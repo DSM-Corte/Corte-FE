@@ -54,7 +54,7 @@ function MainPage() {
     <main className="main-page">
       <section className="main-hero">
         <div className="main-hero__content">
-          <p className="main-hero__eyebrow">COTRE Platform</p>
+          <p className="main-hero__eyebrow">CORTE Platform</p>
           <h1>문제를 풀고, 기록하고, 다시 개선하세요.</h1>
           <p>
             문제 풀이, 제출 기록, 코드 리뷰, 커뮤니티 게시글을 한 흐름 안에서
