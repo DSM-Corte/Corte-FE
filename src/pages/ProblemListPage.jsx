@@ -27,7 +27,8 @@ function ProblemListPage() {
     updatePageSize,
     updateSort,
   } = useProblemList();
-  const [isFilterOpen, setIsFilterOpen] = useState(true);
+  // 좁은 화면에서는 목록이 먼저 보이게 필터를 접어서 시작한다
+  const [isFilterOpen, setIsFilterOpen] = useState(() => window.innerWidth > 1100);
 
   return (
     <main

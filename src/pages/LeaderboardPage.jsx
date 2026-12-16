@@ -43,7 +43,8 @@ function LeaderboardPage() {
     hasPreviousPage: false,
     hasNextPage: false,
   });
-  const [isFilterOpen, setIsFilterOpen] = useState(true);
+  // 좁은 화면에서는 목록이 먼저 보이게 필터를 접어서 시작한다
+  const [isFilterOpen, setIsFilterOpen] = useState(() => window.innerWidth > 1100);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [reloadCount, setReloadCount] = useState(0);
@@ -154,6 +155,7 @@ function LeaderboardPage() {
             onClick={() => setIsFilterOpen(true)}
           >
             <span aria-hidden="true">→</span>
+            <span className="problem-filter__expand-label">필터</span>
           </button>
         </aside>
       )}

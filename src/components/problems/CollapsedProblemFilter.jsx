@@ -8,6 +8,7 @@ function CollapsedProblemFilter({ onExpand }) {
         onClick={onExpand}
       >
         <span aria-hidden="true">→</span>
+        <span className="problem-filter__expand-label">필터</span>
       </button>
     </aside>
   );
