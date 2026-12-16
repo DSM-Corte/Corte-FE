@@ -32,12 +32,12 @@ function getVisiblePages(currentPage, totalPages) {
 }
 
 function CommunityListPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const linkedProblemId = searchParams.get("problemId") ?? "";
   const hasProblemFilter = Boolean(linkedProblemId);
   const [keywordInput, setKeywordInput] = useState("");
   const [keyword, setKeyword] = useState("");
-  const [postType, setPostType] = useState("general");
+  const postType = BOARD_POST_TYPES.find(({ key }) => key === searchParams.get("type"))?.key ?? "general";
   const [sortKey, setSortKey] = useState("latest");
   const [pagination, setPagination] = useState({
     items: [],
@@ -122,7 +122,7 @@ function CommunityListPage() {
       return;
     }
 
-    setPostType(nextType);
+    setSearchParams({ type: nextType });
     setSortKey((currentSortKey) =>
       nextType === "problem" || currentSortKey !== "problem" ? currentSortKey : "latest",
     );

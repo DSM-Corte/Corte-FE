@@ -1,3 +1,4 @@
+import { isAdmin } from "../api/AuthApi";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { getCurrentUserId } from "../api/AuthApi";
@@ -463,7 +464,7 @@ function CommunityWritePage() {
             relatedProblemId: isProblemPostType ? relatedProblemId : "",
             type: postType,
           });
-      navigate(`/community/posts/${post.id}`);
+      navigate(isEditing ? `/community/posts/${post.id}` : `/community?type=${post.type}`);
     } catch (error) {
       setMessage(
         (isEditing && EDIT_ERROR_MESSAGES[error.code]) || error.message,
@@ -518,7 +519,7 @@ function CommunityWritePage() {
               value={postType}
               onChange={handlePostTypeChange}
             >
-              {BOARD_POST_TYPES.map((type) => (
+              {BOARD_POST_TYPES.filter((type) => type.key !== "notice" || isAdmin()).map((type) => (
                 <option value={type.key} key={type.key}>
                   {type.label}
                 </option>

@@ -4,7 +4,6 @@ const BASE = "/api/posts";
 const DEFAULT_BOARD_PAGE_SIZE = 8;
 const SERVER_PAGE_SIZE_MAX = 100;
 
-// 백엔드 게시글에는 글 유형·연관 문제가 없어 모든 글이 "general"이다
 export const BOARD_POST_TYPES = [
   { key: "notice", label: "공지" },
   { key: "general", label: "일반 글" },
@@ -23,8 +22,8 @@ function toPost(response) {
     authorName: response.author,
     // 작성자 ID는 본인 글 판별용이다. 서버가 아직 주지 않으면 undefined다
     authorId: response.authorId,
-    type: "general",
-    relatedProblem: undefined,
+    type: response.type ?? "general",
+    relatedProblem: response.problemId ? { id: response.problemId } : undefined,
     createdAt: response.createdAt,
     updatedAt: response.updatedAt ?? response.createdAt,
   };
@@ -70,13 +69,13 @@ function paginatePosts(posts, page, pageSize) {
 }
 
 // 서버는 최신순 페이징만 지원하므로 검색·다른 정렬은 전체를 받아 화면에서 처리한다
-async function getAllPosts() {
+async function getAllPosts(filters) {
   const posts = [];
   let page = 0;
   let totalPages;
 
   do {
-    const data = await request(`${BASE}?page=${page}&size=${SERVER_PAGE_SIZE_MAX}`);
+    const data = await request(`${BASE}?page=${page}&size=${SERVER_PAGE_SIZE_MAX}&${filters}`);
     posts.push(...data.content.map(toPost));
     totalPages = data.totalPages;
     page += 1;
@@ -85,10 +84,10 @@ async function getAllPosts() {
   return posts;
 }
 
-export async function createBoardPost({ title, markdown }) {
+export async function createBoardPost({ title, markdown, type = "general", relatedProblemId }) {
   const post = await request(BASE, {
     method: "POST",
-    body: { title: String(title ?? "").trim(), content: String(markdown ?? "") },
+    body: { type, problemId: relatedProblemId ? Number(relatedProblemId) : null, title: String(title ?? "").trim(), content: String(markdown ?? "") },
   });
 
   return toPost(post);
@@ -132,15 +131,14 @@ export async function getBoardPostList(options = {}) {
     pageSize = DEFAULT_BOARD_PAGE_SIZE,
   } = options;
 
-  // 공지·문제 글과 문제별 글은 서버에 없으므로 빈 목록이다
-  if ((type && type !== "general") || problemId) {
-    return paginatePosts([], page, pageSize);
-  }
+  const filters = new URLSearchParams();
+  if (type) filters.set("type", type);
+  if (problemId) filters.set("problemId", problemId);
 
   const normalizedKeyword = normalize(keyword);
 
   if (normalizedKeyword || (sortKey && sortKey !== "latest")) {
-    const posts = (await getAllPosts()).filter(
+    const posts = (await getAllPosts(filters)).filter(
       (post) =>
         !normalizedKeyword ||
         normalize(post.title).includes(normalizedKeyword) ||
@@ -156,7 +154,7 @@ export async function getBoardPostList(options = {}) {
   );
   const requestedPage = Math.max(Number(page) || 1, 1);
   const data = await request(
-    `${BASE}?page=${requestedPage - 1}&size=${normalizedPageSize}`,
+    `${BASE}?page=${requestedPage - 1}&size=${normalizedPageSize}&${filters}`,
   );
   const totalPages = Math.max(1, data.totalPages);
   const startIndex = data.page * data.size + 1;

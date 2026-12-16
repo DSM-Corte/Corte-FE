@@ -120,7 +120,7 @@ function CommunityPostDetailPage() {
   return (
     <main className="community-post-page">
       <section className="community-post-hero">
-        <Link to="/community" className="community-post-back">
+        <Link to={`/community?type=${post.type}`} className="community-post-back">
           커뮤니티로 돌아가기
         </Link>
 
