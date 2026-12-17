@@ -35,8 +35,8 @@ function MainPage({ decor = "none" }) {
         (result) => {
           if (!ignore) setState({ items: result.items });
         },
-        () => {
-          if (!ignore) setState({ error: true });
+        (error) => {
+          if (!ignore) setState({ error: error.status === 401 ? "login" : "failed" });
         },
       );
     }
@@ -138,6 +138,8 @@ function MainPage({ decor = "none" }) {
           <div className="main-post-list">
             {noticeState.loading ? (
               <p className="main-empty">공지를 불러오는 중입니다.</p>
+            ) : noticeState.error === "login" ? (
+              <p className="main-empty"><Link to="/login">로그인하면 공지를 볼 수 있습니다.</Link></p>
             ) : noticeState.error ? (
               <p className="main-empty" role="alert">공지를 불러오지 못했습니다.</p>
             ) : notices.length === 0 ? (
@@ -170,6 +172,8 @@ function MainPage({ decor = "none" }) {
           <div className="main-post-list">
             {postState.loading ? (
               <p className="main-empty">게시글을 불러오는 중입니다.</p>
+            ) : postState.error === "login" ? (
+              <p className="main-empty"><Link to="/login">로그인하면 게시글을 볼 수 있습니다.</Link></p>
             ) : postState.error ? (
               <p className="main-empty" role="alert">게시글을 불러오지 못했습니다.</p>
             ) : recentPosts.length === 0 ? (
