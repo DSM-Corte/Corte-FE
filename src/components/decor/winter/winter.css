@@ -416,13 +416,11 @@
 }
 
 /* ===== 카드 위에 쌓인 눈 ===== */
-:root[data-decor="winter"] .main-quick-card,
-:root[data-decor="winter"] .main-hero__panel {
+:root[data-decor="winter"] .main-quick-card {
   position: relative;
 }
 
-:root[data-decor="winter"] .main-quick-card::before,
-:root[data-decor="winter"] .main-hero__panel::before {
+:root[data-decor="winter"] .main-quick-card::before {
   content: "";
   position: absolute;
   top: -7px;
@@ -440,8 +438,7 @@
 }
 
 /* 다크 테마에서는 눈을 조금 낮은 밝기로 둔다 */
-:root[data-decor="winter"][data-theme="dark"] .main-quick-card::before,
-:root[data-decor="winter"][data-theme="dark"] .main-hero__panel::before {
+:root[data-decor="winter"][data-theme="dark"] .main-quick-card::before {
   background:
     linear-gradient(#eef3fa, #dde6f3) top / 100% 8px no-repeat,
     radial-gradient(circle at 50% 0, #dde6f3 0 7px, transparent 7.6px) 4px 7px / 31px 12px repeat-x,

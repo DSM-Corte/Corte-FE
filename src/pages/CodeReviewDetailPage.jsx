@@ -17,100 +17,17 @@ import {
   updateLineComment,
   updateReply,
 } from "../api/CodeReviewApi";
-import {
-  createExecution,
-  getLanguageLabel,
-  getVerdictLabel,
-  waitForJob,
-} from "../api/JudgeApi";
-import MarkdownPreview from "../components/community/MarkdownPreview";
-import ReplyReactions from "../components/ReplyReactions";
+import { getLanguageLabel } from "../api/JudgeApi";
+import AppliedSuggestion from "../components/codeReview/AppliedSuggestion";
+import CommentCard from "../components/codeReview/CommentCard";
+import CommentForm from "../components/codeReview/CommentForm";
+import LineCommentForm from "../components/codeReview/LineCommentForm";
 import Button from "../components/common/Button";
+import { renderHighlightedCode } from "../components/common/highlightCode";
+import { isMine } from "../utils/isMine";
 import "./CodeReviewPage.css";
 
 const NOT_FOUND_CODES = ["R001"];
-
-function createDiffRows(originalCode, suggestedCode) {
-  const originalLines = String(originalCode ?? "").split("\n");
-  const suggestedLines = String(suggestedCode ?? "").split("\n");
-  const rows = [];
-  let left = 0;
-  let right = 0;
-
-  while (left < originalLines.length || right < suggestedLines.length) {
-    const originalLine = originalLines[left] ?? "";
-    const suggestedLine = suggestedLines[right] ?? "";
-
-    if (originalLine === suggestedLine) {
-      rows.push({ type: "same", left: left + 1, right: right + 1, code: originalLine });
-      left += 1;
-      right += 1;
-      continue;
-    }
-
-    if (suggestedLine && originalLines[left] !== suggestedLine) {
-      rows.push({ type: "added", left: "", right: right + 1, code: suggestedLine });
-      right += 1;
-      continue;
-    }
-
-    rows.push({ type: "removed", left: left + 1, right: "", code: originalLine });
-    left += 1;
-  }
-
-  return rows;
-}
-
-const keywordPatternByLanguage = {
-  python:
-    /\b(?:False|None|True|and|as|assert|async|await|break|class|continue|def|elif|else|except|finally|for|from|if|import|in|is|lambda|not|or|pass|print|raise|return|try|while|with|yield)\b/,
-  javascript:
-    /\b(?:async|await|break|case|catch|class|const|continue|default|else|export|finally|for|from|function|if|import|let|new|null|return|switch|throw|try|undefined|var|while)\b/,
-};
-
-function getSyntaxTokenType(token, language) {
-  const keywordPattern =
-    keywordPatternByLanguage[language] ?? keywordPatternByLanguage.javascript;
-
-  if (/^\/\/|^#/.test(token)) {
-    return "comment";
-  }
-
-  if (/^["'`]/.test(token)) {
-    return "string";
-  }
-
-  if (/^\d/.test(token)) {
-    return "number";
-  }
-
-  if (keywordPattern.test(token)) {
-    return "keyword";
-  }
-
-  return "";
-}
-
-function renderHighlightedCode(line, language) {
-  const tokenPattern =
-    /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\/\/.*|#.*|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
-  const parts = String(line || " ").split(tokenPattern);
-
-  return parts.map((part, index) => {
-    if (!part) {
-      return null;
-    }
-
-    const tokenType = getSyntaxTokenType(part, language);
-
-    return (
-      <span className={tokenType ? `syntax-token syntax-token--${tokenType}` : ""} key={index}>
-        {part}
-      </span>
-    );
-  });
-}
-
 
 function redirectIfExpired(error, navigate, id) {
   if (error.status !== 401) {
@@ -122,278 +39,6 @@ function redirectIfExpired(error, navigate, id) {
     state: { from: `/code-review/${id}`, message: "로그인이 만료되었습니다. 다시 로그인해주세요." },
   });
   return true;
-}
-
-function isMine(item, currentUserId) {
-  return currentUserId !== "" && String(item.authorId) === String(currentUserId);
-}
-
-// 답글 목록: 쓴 사람만 수정·삭제하고 닫힌 요청에서는 모두 읽기 전용이다
-function ReplyList({ replies, currentUserId, disabled, onUpdate, onDelete, requestId, onMutate, parentAuthorId }) {
-  const [editingId, setEditingId] = useState(null);
-  const [draft, setDraft] = useState("");
-  // 요청이 끝나기 전까지 같은 답글의 버튼을 다시 누르지 못하게 한다
-  const [busyId, setBusyId] = useState(null);
-
-  async function saveReply(replyId) {
-    setBusyId(replyId);
-    const saved = await onUpdate(replyId, draft);
-    setBusyId(null);
-
-    if (saved) {
-      setEditingId(null);
-    }
-  }
-
-  async function removeReply(replyId) {
-    setBusyId(replyId);
-    await onDelete(replyId);
-    setBusyId(null);
-  }
-
-  return replies.map((reply) => (
-    <div className="review-line-comment__reply" key={reply.id}>
-      <strong>{reply.author}</strong>
-      <ReplyReactions parentAuthorId={parentAuthorId} requestId={requestId} reply={reply} currentUserId={currentUserId} closed={disabled} onMutate={onMutate} />
-      {editingId === reply.id ? (
-        <>
-          <textarea
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            aria-label="답글 수정 내용"
-          />
-          <div>
-            <Button
-              type="button"
-              size="small"
-              loading={busyId === reply.id}
-              disabled={!draft.trim()}
-              onClick={() => saveReply(reply.id)}
-            >
-              저장
-            </Button>
-            <Button
-              type="button"
-              variant="pearl"
-              size="small"
-              disabled={busyId === reply.id}
-              onClick={() => setEditingId(null)}
-            >
-              취소
-            </Button>
-          </div>
-        </>
-      ) : (
-        <>
-          <MarkdownPreview markdown={reply.content} />
-          {isMine(reply, currentUserId) && !disabled && (
-            <div>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingId(reply.id);
-                  setDraft(reply.content);
-                }}
-              >
-                수정
-              </button>
-              <button
-                type="button"
-                disabled={busyId === reply.id}
-                onClick={() => removeReply(reply.id)}
-              >
-                삭제
-              </button>
-            </div>
-          )}
-        </>
-      )}
-    </div>
-  ));
-}
-
-// 줄 코멘트·전체 댓글 공통 카드. 줄 코멘트만 suggestedCode와 적용 버튼이 있다
-function CommentCard({
-  item,
-  isLine,
-  isRequester,
-  isClosed,
-  currentUserId,
-  onUpdate,
-  onDelete,
-  onReply,
-  onReplyUpdate,
-  onReplyDelete,
-  requestId,
-  onMutate,
-  onApply,
-  isApplying,
-}) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [draft, setDraft] = useState(item.content);
-  const [suggestionDraft, setSuggestionDraft] = useState(item.suggestedCode ?? "");
-  const [replyDraft, setReplyDraft] = useState("");
-  const [isReplying, setIsReplying] = useState(false);
-  // 수정 저장·삭제·답글 요청이 진행 중인지. 끝나기 전에는 버튼을 다시 누를 수 없다
-  const [busyAction, setBusyAction] = useState("");
-
-  async function saveEdit() {
-    setBusyAction("edit");
-    const saved = await onUpdate(
-      item.id,
-      isLine ? { content: draft, suggestedCode: suggestionDraft } : draft,
-    );
-    setBusyAction("");
-
-    if (saved) {
-      setIsEditing(false);
-    }
-  }
-
-  async function removeItem() {
-    setBusyAction("delete");
-    await onDelete(item.id);
-    setBusyAction("");
-  }
-
-  async function submitReply(event) {
-    event.preventDefault();
-
-    if (busyAction) {
-      return;
-    }
-
-    setBusyAction("reply");
-    const saved = await onReply(item.id, replyDraft);
-    setBusyAction("");
-
-    // 실패하면 입력한 답글을 그대로 둔다
-    if (saved) {
-      setReplyDraft("");
-      setIsReplying(false);
-    }
-  }
-
-  return (
-    <article className="review-line-comment">
-      <header className="review-line-comment__header">
-        <strong>{item.author}</strong>
-        {isMine(item, currentUserId) && !isClosed && !isEditing && (
-          <span>
-            <button type="button" onClick={() => setIsEditing(true)}>
-              수정
-            </button>
-            <button type="button" disabled={busyAction === "delete"} onClick={removeItem}>
-              삭제
-            </button>
-          </span>
-        )}
-      </header>
-
-      {isEditing ? (
-        <div className="review-line-comment__body">
-          <textarea
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            aria-label={isLine ? "코멘트 수정 내용" : "댓글 수정 내용"}
-          />
-          {isLine && (
-            <textarea
-              value={suggestionDraft}
-              onChange={(event) => setSuggestionDraft(event.target.value)}
-              placeholder="이 줄을 대체할 제안 코드 (선택)"
-              aria-label="제안 코드 수정 (선택)"
-            />
-          )}
-          <Button
-            type="button"
-            size="small"
-            loading={busyAction === "edit"}
-            disabled={!draft.trim()}
-            onClick={saveEdit}
-          >
-            저장
-          </Button>
-          <Button
-            type="button"
-            variant="pearl"
-            size="small"
-            disabled={busyAction === "edit"}
-            onClick={() => setIsEditing(false)}
-          >
-            취소
-          </Button>
-        </div>
-      ) : (
-        <div className="review-line-comment__body">
-          <MarkdownPreview markdown={item.content} />
-          {isLine && item.suggestedCode && (
-            <>
-              <pre className="review-line-comment__suggestion">
-                <code>{item.suggestedCode}</code>
-              </pre>
-              {isRequester && (
-                <Button
-                  type="button"
-                  variant="pearl"
-                  size="small"
-                  loading={isApplying}
-                  onClick={() => onApply(item.id)}
-                >
-                  이 제안 적용해보기
-                </Button>
-              )}
-            </>
-          )}
-        </div>
-      )}
-
-      <ReplyList
-        parentAuthorId={item.authorId}
-        requestId={requestId}
-        onMutate={onMutate}
-        replies={item.replies ?? []}
-        currentUserId={currentUserId}
-        disabled={isClosed}
-        onUpdate={onReplyUpdate}
-        onDelete={onReplyDelete}
-      />
-
-      {!isClosed &&
-        (isReplying ? (
-          <form onSubmit={submitReply}>
-            <textarea
-              value={replyDraft}
-              onChange={(event) => setReplyDraft(event.target.value)}
-              placeholder="답글을 입력하세요"
-              aria-label="답글 내용"
-              autoFocus
-            />
-            <Button
-              type="submit"
-              size="small"
-              loading={busyAction === "reply"}
-              disabled={!replyDraft.trim()}
-            >
-              답글
-            </Button>
-            <Button
-              type="button"
-              variant="pearl"
-              size="small"
-              disabled={busyAction === "reply"}
-              onClick={() => setIsReplying(false)}
-            >
-              취소
-            </Button>
-          </form>
-        ) : (
-          <button type="button" onClick={() => setIsReplying(true)}>
-            답글 달기
-          </button>
-        ))}
-    </article>
-  );
 }
 
 function CodeReviewDetailPage() {
@@ -411,16 +56,9 @@ function CodeReviewDetailPage() {
   // 화면 위쪽에 고정해서 보여줄 알림. type은 "error" 또는 "info"
   const [notice, setNotice] = useState(null);
   const [activeLine, setActiveLine] = useState(null);
-  const [lineContent, setLineContent] = useState("");
-  const [lineSuggestion, setLineSuggestion] = useState("");
-  const [lineViewMode, setLineViewMode] = useState("editor");
-  const [commentContent, setCommentContent] = useState("");
+  const [lineFormKey, setLineFormKey] = useState(0);
   const [applied, setApplied] = useState(null);
   const [stdin, setStdin] = useState("");
-  const [runResult, setRunResult] = useState(null);
-  const [isRunning, setIsRunning] = useState(false);
-  const [isSavingLine, setIsSavingLine] = useState(false);
-  const [isSavingComment, setIsSavingComment] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [applyingId, setApplyingId] = useState(null);
 
@@ -542,53 +180,12 @@ function CodeReviewDetailPage() {
     }
 
     setActiveLine(lineNumber);
-    setLineContent("");
-    setLineSuggestion("");
-    setLineViewMode("editor");
+    setLineFormKey((key) => key + 1);
     setNotice(null);
   }
 
   function closeLineComment() {
     setActiveLine(null);
-  }
-
-  async function handleAddLineComment(event) {
-    event.preventDefault();
-
-    if (isSavingLine) {
-      return;
-    }
-
-    setIsSavingLine(true);
-    const saved = await mutate(() =>
-      createLineComment(id, {
-        lineNumber: activeLine,
-        content: lineContent,
-        suggestedCode: lineSuggestion,
-      }),
-    );
-    setIsSavingLine(false);
-
-    // 실패하면 폼과 입력한 내용을 그대로 둔다
-    if (saved) {
-      closeLineComment();
-    }
-  }
-
-  async function handleAddComment(event) {
-    event.preventDefault();
-
-    if (isSavingComment) {
-      return;
-    }
-
-    setIsSavingComment(true);
-    const saved = await mutate(() => createComment(id, commentContent));
-    setIsSavingComment(false);
-
-    if (saved) {
-      setCommentContent("");
-    }
   }
 
   async function handleClose() {
@@ -621,37 +218,11 @@ function CodeReviewDetailPage() {
 
     try {
       const code = await applyLineComment(id, commentId);
-      setApplied({ commentId, code });
-      setRunResult(null);
+      setApplied((previous) => ({ code, key: (previous?.key ?? 0) + 1 }));
     } catch (error) {
       handleError(error);
     } finally {
       setApplyingId(null);
-    }
-  }
-
-  // 적용한 코드를 기존 실행 API로 돌린다. 서버에 저장되는 것은 없다
-  async function handleRunApplied() {
-    if (!applied || isRunning) {
-      return;
-    }
-
-    setIsRunning(true);
-    setRunResult(null);
-    setNotice(null);
-
-    try {
-      const execution = await createExecution({
-        problemId: review.problemId,
-        language: review.language,
-        code: applied.code,
-        stdin,
-      });
-      setRunResult(await waitForJob("execution", execution.id));
-    } catch (error) {
-      handleError(error);
-    } finally {
-      setIsRunning(false);
     }
   }
 
@@ -823,69 +394,12 @@ function CodeReviewDetailPage() {
                   </div>
 
                   {activeLine === lineNumber && (
-                    <form className="review-inline-comment-form" onSubmit={handleAddLineComment}>
-                      <div className="review-inline-comment-form__title">
-                        <strong>R{lineNumber} 줄에 코멘트 추가</strong>
-                      </div>
-                      <div className="review-inline-tabs">
-                        <button
-                          type="button"
-                          className={lineViewMode === "editor" ? "is-active" : ""}
-                          onClick={() => setLineViewMode("editor")}
-                        >
-                          작성
-                        </button>
-                        <button
-                          type="button"
-                          className={lineViewMode === "preview" ? "is-active" : ""}
-                          onClick={() => setLineViewMode("preview")}
-                        >
-                          미리보기
-                        </button>
-                      </div>
-                      {lineViewMode === "editor" ? (
-                        <>
-                          <textarea
-                            value={lineContent}
-                            onChange={(event) => setLineContent(event.target.value)}
-                            placeholder="마크다운으로 코멘트를 입력하세요"
-                            aria-label={`${lineNumber}번째 줄 코멘트 내용`}
-                            autoFocus
-                          />
-                          <textarea
-                            value={lineSuggestion}
-                            onChange={(event) => setLineSuggestion(event.target.value)}
-                            placeholder="이 줄을 대체할 제안 코드 (선택)"
-                            aria-label="제안 코드 (선택)"
-                          />
-                        </>
-                      ) : (
-                        <div className="review-inline-markdown-preview">
-                          <MarkdownPreview markdown={lineContent} />
-                        </div>
-                      )}
-                      <div className="review-inline-comment-form__footer">
-                        <div>
-                          <Button
-                            type="button"
-                            variant="pearl"
-                            size="small"
-                            disabled={isSavingLine}
-                            onClick={closeLineComment}
-                          >
-                            취소
-                          </Button>
-                          <Button
-                            type="submit"
-                            size="small"
-                            loading={isSavingLine}
-                            disabled={!lineContent.trim()}
-                          >
-                            코멘트
-                          </Button>
-                        </div>
-                      </div>
-                    </form>
+                    <LineCommentForm
+                      key={lineFormKey}
+                      lineNumber={lineNumber}
+                      onSubmit={(values) => mutate(() => createLineComment(id, values))}
+                      onCancel={closeLineComment}
+                    />
                   )}
 
                   {lineItems.length > 0 && (
@@ -904,46 +418,16 @@ function CodeReviewDetailPage() {
       </section>
 
       {applied && (
-        <section className="review-suggestion-section review-suggestion-section--full">
-          <div className="review-section-heading">
-            <div>
-              <p>적용 결과</p>
-              <h2>제안을 적용한 코드</h2>
-            </div>
-            <Button type="button" variant="pearl" size="small" onClick={() => setApplied(null)}>
-              닫기
-            </Button>
-          </div>
-          <div className="review-diff">
-            {createDiffRows(review.code, applied.code).map((row, index) => (
-              <div className={`review-diff__row review-diff__row--${row.type}`} key={index}>
-                <span>{row.left}</span>
-                <span>{row.right}</span>
-                <code>{row.code || " "}</code>
-              </div>
-            ))}
-          </div>
-          <div className="review-applied-run">
-            <textarea
-              value={stdin}
-              onChange={(event) => setStdin(event.target.value)}
-              placeholder="stdin 입력 (선택)"
-              aria-label="실행 입력"
-            />
-            <Button type="button" size="small" loading={isRunning} onClick={handleRunApplied}>
-              적용한 코드 실행
-            </Button>
-            {runResult && (
-              <pre className="review-applied-run__output">
-                {runResult.verdict === "FINISHED"
-                  ? runResult.stdout || "(출력 없음)"
-                  : getVerdictLabel(runResult.verdict)}
-                {runResult.stderr ? `\n[stderr]\n${runResult.stderr}` : ""}
-                {runResult.message ? `\n${runResult.message}` : ""}
-              </pre>
-            )}
-          </div>
-        </section>
+        <AppliedSuggestion
+          key={applied.key}
+          review={review}
+          code={applied.code}
+          stdin={stdin}
+          onChangeStdin={setStdin}
+          onClose={() => setApplied(null)}
+          onRunStart={() => setNotice(null)}
+          onError={handleError}
+        />
       )}
 
       <section className="review-suggestion-section review-suggestion-section--full">
@@ -958,22 +442,7 @@ function CodeReviewDetailPage() {
         {renderThread(false, comments, "comments")}
 
         {!isClosed && !isRequester && (
-          <form className="review-inline-comment-form" onSubmit={handleAddComment}>
-            <textarea
-              value={commentContent}
-              onChange={(event) => setCommentContent(event.target.value)}
-              placeholder="전체적인 리뷰를 마크다운으로 남겨보세요"
-              aria-label="전체 댓글 내용"
-            />
-            <Button
-              type="submit"
-              size="small"
-              loading={isSavingComment}
-              disabled={!commentContent.trim()}
-            >
-              댓글 작성
-            </Button>
-          </form>
+          <CommentForm onSubmit={(content) => mutate(() => createComment(id, content))} />
         )}
 
       </section>

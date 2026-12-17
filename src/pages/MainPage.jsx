@@ -67,12 +67,6 @@ function MainPage({ decor = "none" }) {
             <Link to="/community">커뮤니티 보기</Link>
           </div>
         </div>
-
-        <aside className="main-hero__panel" aria-label="오늘의 요약">
-          <span>Today</span>
-          <strong>{recentProblems.length.toLocaleString()}</strong>
-          <p>추천 문제와 최근 활동을 바로 이어서 확인하세요.</p>
-        </aside>
       </section>
 
       <section className="main-quick-grid" aria-label="주요 기능">

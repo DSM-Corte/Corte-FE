@@ -117,10 +117,10 @@
 }
 
 .leaderboard-rank,
-.leaderboard-table__row span:nth-child(4),
-.leaderboard-table__row span:nth-child(5),
-.leaderboard-table__row span:nth-child(6),
-.leaderboard-table__row span:nth-child(7) {
+.leaderboard-table__row:not(.leaderboard-table__row--head) span:nth-child(4),
+.leaderboard-table__row:not(.leaderboard-table__row--head) span:nth-child(5),
+.leaderboard-table__row:not(.leaderboard-table__row--head) span:nth-child(6),
+.leaderboard-table__row:not(.leaderboard-table__row--head) span:nth-child(7) {
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-semibold);
 }
