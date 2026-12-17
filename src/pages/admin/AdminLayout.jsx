@@ -46,8 +46,9 @@ function AdminLayout() {
     <AdminGuard>
       <main className="admin">
         <header className="admin__head">
-          <p className="admin__eyebrow">관리자</p>
-          <h1>관리자 페이지</h1>
+          <p className="admin__eyebrow">Admin</p>
+          <h1>관리자</h1>
+          <p className="admin__description">문제, 문제집, GitHub 연동을 관리합니다.</p>
           <nav className="admin__menu" aria-label="관리자 메뉴">
             {adminMenus.map((menu) => (
               <NavLink
