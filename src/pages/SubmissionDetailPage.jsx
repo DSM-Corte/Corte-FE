@@ -8,8 +8,10 @@ import {
   getVerdictLabel,
   getVerdictTone,
 } from "../api/JudgeApi";
+import { renderHighlightedCode } from "../components/common/highlightCode";
 import AiReviewPanel from "../components/submissions/AiReviewPanel";
 import "./ProblemSubmissionsPage.css";
+import "./SubmissionDetailPage.css";
 
 function SubmissionDetailPage() {
   const { submissionId } = useParams();
@@ -18,7 +20,18 @@ function SubmissionDetailPage() {
   const [problemTitle, setProblemTitle] = useState("");
   const [error, setError] = useState("");
   const [aiReview, setAiReview] = useState(null);
-  const handleAiReviewChange = useCallback((review) => setAiReview(review), []);
+  const [activeLine, setActiveLine] = useState(null);
+  const handleAiReviewChange = useCallback((review) => {
+    setAiReview(review);
+    setActiveLine(review?.comments?.[0]?.line ?? null);
+  }, []);
+
+  function handleSelectLine(line) {
+    setActiveLine(line);
+    document
+      .getElementById(`code-line-${line}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 
   useEffect(() => {
     let ignore = false;
@@ -100,82 +113,107 @@ function SubmissionDetailPage() {
 
   const title = problemTitle || `문제 ${submission.problemId}`;
 
+  const highlightLanguage =
+    { PYTHON: "python", JAVASCRIPT: "javascript" }[submission.language] ?? "clike";
+
   return (
     <main className="submission-detail">
-      <header className="submission-history__bar">
-        <h1>제출 #{submission.id}</h1>
-        <div className="submission-history__bar-actions">
-          <Link
-            to={`/submissions?problemId=${submission.problemId}`}
-            className="submission-history__back"
-          >
-            이 문제의 제출 기록
-          </Link>
-          <Link
-            to={`/problems/${submission.problemId}/submit?submissionId=${submission.id}`}
-            className="submission-detail__edit-link"
-          >
-            코드 수정하기
-          </Link>
+      <div className="submission-detail__inner">
+        <nav className="submission-detail__crumbs" aria-label="현재 위치">
+          <Link to="/problems">코딩테스트 연습</Link>
+          <span aria-hidden="true">›</span>
+          <Link to={`/problems/${submission.problemId}`}>{title}</Link>
+          <span aria-hidden="true">›</span>
+          <strong aria-current="page">제출 #{submission.id}</strong>
+        </nav>
+
+        <header className="submission-detail__header">
+          <h1>제출 #{submission.id}</h1>
+          <div className="submission-detail__actions">
+            <Link to={`/submissions?problemId=${submission.problemId}`}>이 문제의 제출 기록</Link>
+            <Link
+              to={`/problems/${submission.problemId}/submit?submissionId=${submission.id}`}
+              className="submission-detail__edit-link"
+            >
+              코드 수정하기
+            </Link>
+          </div>
+        </header>
+
+        <div className="submission-detail__meta">
+          <h2>{title}</h2>
+          <span className={`submission-detail__verdict ${getVerdictTone(submission.verdict)}`}>
+            {getVerdictLabel(submission.verdict)}
+          </span>
+          <span>
+            통과 {submission.passedCount}/{submission.totalCount}
+          </span>
+          <span>실행 시간 {submission.runtimeMs}ms</span>
+          <span>{getLanguageLabel(submission.language)}</span>
+          <span>{formatSubmittedAt(submission.createdAt)} 제출</span>
         </div>
-      </header>
 
-      <section className="submission-summary">
-        <p className="submission-summary__eyebrow">{title}</p>
-        <h2 className={`submission-summary__verdict ${getVerdictTone(submission.verdict)}`}>
-          {getVerdictLabel(submission.verdict)}
-        </h2>
-        <p>{formatSubmittedAt(submission.createdAt)}에 제출한 코드입니다.</p>
-      </section>
+        <section className="submission-detail__layout">
+          <div className="submission-detail__column">
+            <article className="submission-detail__card">
+              <div className="submission-detail__card-head">
+                <h3>제출한 코드</h3>
+                <span className="submission-language">
+                  {getLanguageLabel(submission.language)}
+                </span>
+              </div>
+              <div className="submission-detail__code">
+                <div className="submission-detail__code-scroll" role="table" aria-label="제출 코드">
+                  {codeLines.map((line, index) => {
+                    const lineNumber = index + 1;
+                    const comments = aiCommentsByLine.get(lineNumber) ?? [];
 
-      <section className="submission-detail__layout">
-        <article className="submission-detail__code-card">
-          <div className="submission-detail__code-head">
-            <strong>{getLanguageLabel(submission.language)}</strong>
-            <small>{codeLines.length.toLocaleString()}줄</small>
-          </div>
-          <div className="submission-detail__code" role="table" aria-label="제출 코드">
-            {codeLines.map((line, index) => (
-              <Fragment key={index}>
-                <div className="submission-detail__code-line" role="row">
-                  <span role="cell">{index + 1}</span>
-                  <code role="cell">{line || " "}</code>
+                    return (
+                      <Fragment key={lineNumber}>
+                        <div
+                          id={`code-line-${lineNumber}`}
+                          className={`submission-detail__code-line ${
+                            activeLine === lineNumber ? "is-active" : ""
+                          }`.trim()}
+                          role="row"
+                        >
+                          <span role="cell">{lineNumber}</span>
+                          <code role="cell">
+                            {renderHighlightedCode(line || " ", highlightLanguage)}
+                          </code>
+                        </div>
+                        {comments.map((body, commentIndex) => (
+                          <div className="ai-review__line-comment" role="row" key={commentIndex}>
+                            <strong role="cell">✦ AI 코멘트 · {lineNumber}행</strong>
+                            <p role="cell">{body}</p>
+                          </div>
+                        ))}
+                      </Fragment>
+                    );
+                  })}
                 </div>
-                {(aiCommentsByLine.get(index + 1) ?? []).map((body, commentIndex) => (
-                  <div className="ai-review__line-comment" role="row" key={commentIndex}>
-                    <span role="cell">AI</span>
-                    <p role="cell">{body}</p>
-                  </div>
-                ))}
-              </Fragment>
-            ))}
-          </div>
-        </article>
-
-        <aside className="submission-detail__side">
-          <AiReviewPanel submissionId={submissionId} onReviewChange={handleAiReviewChange} />
-          <article className="submission-detail__metric-card">
-            <span>통과한 테스트</span>
-            <strong>
-              {submission.passedCount} / {submission.totalCount}
-            </strong>
-          </article>
-          <article className="submission-detail__metric-card">
-            <span>실행 시간</span>
-            <strong>{submission.runtimeMs}ms</strong>
-          </article>
-          <article className="submission-detail__metric-card">
-            <span>언어</span>
-            <strong>{getLanguageLabel(submission.language)}</strong>
-          </article>
-          {submission.message && (
-            <article className="submission-detail__metric-card">
-              <span>채점 메시지</span>
-              <pre className="submission-detail__message">{submission.message}</pre>
+              </div>
             </article>
-          )}
-        </aside>
-      </section>
+
+            {submission.message && (
+              <article className="submission-detail__card">
+                <div className="submission-detail__card-head">
+                  <h3>채점 메시지</h3>
+                </div>
+                <pre className="submission-detail__message">{submission.message}</pre>
+              </article>
+            )}
+          </div>
+
+          <AiReviewPanel
+            submissionId={submissionId}
+            highlightLanguage={highlightLanguage}
+            activeLine={activeLine}
+            onSelectLine={handleSelectLine}
+            onReviewChange={handleAiReviewChange}
+          />
+        </section>
+      </div>
     </main>
   );
 }
