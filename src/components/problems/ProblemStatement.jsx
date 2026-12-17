@@ -1,3 +1,4 @@
+import "../../pages/ProblemDetailPage.css";
 import ProblemExampleList from "./ProblemExampleList";
 
 const sectionHeading = /^\s*(?:#{1,6}[ \t]+)?(문제 설명|문제|입력 설명|입력 형식|입력|출력 설명|출력 형식|출력|예제(?:[ \t]*(?:입력|출력))?(?:[ \t]*\d+)?)[ \t]*[:：]?[ \t]*$/;
