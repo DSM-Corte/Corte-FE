@@ -1,5 +1,6 @@
 /* 제출 기록 목록·상세: DESIGN-apple.md 기준 (굵기 400/600, 카드 그림자 없음, 파란색은 동작에만)
-   판정 색은 다크 테마의 제목 색 덮어쓰기보다 우선하도록 선택자를 구체적으로 쓴다 */
+   판정 색은 다크 테마의 제목 색 덮어쓰기보다 우선하도록 선택자를 구체적으로 쓴다
+   내용 폭은 커뮤니티 목록과 같은 1160px로 가운데에 맞춘다 */
 
 .submission-history,
 .submission-detail,
@@ -39,7 +40,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-md);
-  padding: 0 max(var(--space-lg), calc((100% - var(--max-width-wide)) / 2));
+  padding: 0 max(var(--space-lg), calc((100% - 1160px) / 2));
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
   background: rgba(245, 245, 247, 0.8);
   backdrop-filter: saturate(180%) blur(20px);
@@ -68,7 +69,7 @@
 
 /* product-tile-light */
 .submission-summary {
-  padding: var(--space-xxl) max(var(--space-lg), calc((100% - var(--max-width-wide)) / 2));
+  padding: var(--space-xxl) max(var(--space-lg), calc((100% - 1160px) / 2));
   background: var(--color-canvas);
 }
 
@@ -101,7 +102,7 @@
 }
 
 .submission-list-section {
-  padding: var(--space-xl) max(var(--space-lg), calc((100% - var(--max-width-wide)) / 2)) var(--space-section);
+  padding: var(--space-xl) max(var(--space-lg), calc((100% - 1160px) / 2)) var(--space-section);
 }
 
 /* store-utility-card */
@@ -207,35 +208,25 @@
   text-align: center;
 }
 
-.submission-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-md);
-  margin-top: var(--space-lg);
-  font-size: var(--font-size-caption);
+.submission-table__empty p {
+  margin: 0;
 }
 
-/* button-secondary-pill */
-.submission-pagination button {
+/* 제출 기록이 없을 때 문제 목록으로 가는 버튼 */
+.submission-table__empty-link {
   min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  margin-top: var(--space-md);
   padding: 0 var(--space-md);
-  border: 1px solid var(--color-primary);
   border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   font-size: var(--font-size-caption);
 }
 
-.submission-pagination button:active:not(:disabled),
 .submission-detail__edit-link:active {
   transform: scale(0.95);
-}
-
-.submission-pagination button:disabled {
-  border-color: var(--color-hairline);
-  color: var(--color-muted);
-  cursor: not-allowed;
 }
 
 /* button-primary */
@@ -255,7 +246,7 @@
   grid-template-columns: minmax(0, 1fr) 300px;
   align-items: start;
   gap: var(--space-lg);
-  padding: var(--space-xl) max(var(--space-lg), calc((100% - var(--max-width-wide)) / 2)) var(--space-section);
+  padding: var(--space-xl) max(var(--space-lg), calc((100% - 1160px) / 2)) var(--space-section);
 }
 
 .submission-detail__code-card,
@@ -352,18 +343,21 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-on-primary);
   cursor: pointer;
 }
 
+/* 처리 중 문구가 라이트·다크 모두에서 읽히게 밝은 배경에 본문색 글자를 쓴다 */
 .ai-review__button:disabled {
-  background: var(--color-muted);
+  border: 1px solid var(--color-hairline);
+  background: var(--color-divider-soft);
+  color: var(--color-body);
   cursor: wait;
 }
 
 .ai-review__error {
   margin: var(--space-xs) 0 0;
-  color: #d70015;
+  color: var(--color-error);
 }
 
 .ai-review__hint,

@@ -191,3 +191,21 @@
     min-width: 0;
   }
 }
+
+/* 공통 페이지 버튼은 페이지 아래 칸 안에 있으므로 위쪽 여백을 뺀다 */
+.leaderboard-content .problem-pagination__controls .pagination {
+  margin-top: 0;
+}
+
+/* 처음 불러오는 동안 보여주는 빈 줄 */
+.leaderboard-table__skeleton {
+  display: block;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-divider-soft);
+}
+
+.leaderboard-table__row.leaderboard-table__row--skeleton:hover {
+  background: transparent;
+  transform: none;
+}

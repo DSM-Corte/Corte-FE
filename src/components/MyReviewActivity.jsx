@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { getMyReviewRequests } from "../api/CodeReviewApi";
+import Pagination from "./common/Pagination";
 
 const tabs = [
   { key: "requests", label: "내 리뷰 요청" },
@@ -86,11 +87,13 @@ function MyReviewActivity() {
               </li>
             ))}
           </ul>
-          <nav className="mypage-activity__pagination" aria-label="리뷰 활동 페이지">
-            <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>이전</button>
-            <span>{page + 1} / {totalPages}</span>
-            <button type="button" disabled={page + 1 >= totalPages} onClick={() => setPage(page + 1)}>다음</button>
-          </nav>
+          {/* 서버 페이지는 0부터 세서 공통 Pagination에는 1을 더해 넘긴다 */}
+          <Pagination
+            currentPage={page + 1}
+            totalPages={totalPages}
+            onPageChange={(nextPage) => setPage(nextPage - 1)}
+            label="리뷰 활동 페이지"
+          />
         </>
       )}
     </article>

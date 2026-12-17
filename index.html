@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>corte</title>
+    <title>CORTE</title>
     <script>
       // 화면을 그리기 전에 저장된 테마를 붙여서 다크모드에서 밝은 화면이 잠깐 보이지 않게 한다
       try {
@@ -14,6 +14,13 @@
         }
         document.documentElement.dataset.theme = theme;
         document.documentElement.dataset.accent = localStorage.getItem("cotre_accent") || "blue";
+        // 꾸미기 테마도 미리 붙인다. 고른 적이 없으면 12월과 1월에는 겨울 꾸미기
+        var decor = localStorage.getItem("corte_decor");
+        if (!decor) {
+          var month = new Date().getMonth();
+          decor = month === 11 || month === 0 ? "winter" : "none";
+        }
+        document.documentElement.dataset.decor = decor;
       } catch (error) {
         document.documentElement.dataset.theme = "light";
       }

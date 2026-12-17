@@ -1,0 +1,380 @@
+/* memory 꾸미기 테마. 모든 규칙은 :root[data-decor="memory"] 아래에 둔다 */
+
+/* 화면 분위기: 옅은 얼음빛 배경과 귤색 강조색 */
+/* data-accent 강조색 설정보다 앞서도록 [data-accent]를 붙인다 */
+:root[data-decor="memory"][data-accent] {
+  --color-canvas-parchment: #edf2f7;
+  /* 흰 글자가 읽히도록 조금 진한 귤색을 쓴다 */
+  --color-primary: #c2410c;
+  --color-primary-focus: #9a3412;
+  --color-primary-on-dark: #fb923c;
+  --color-on-primary: #ffffff;
+}
+
+/* 다크: 깊은 청회색 밤과 밝은 귤색. 밝은 색 위라 글자는 어둡게 쓴다 */
+:root[data-decor="memory"][data-theme="dark"][data-accent] {
+  --dark-page: #0b1424;
+  --color-canvas-parchment: #0b1424;
+  --color-primary: #fb923c;
+  --color-primary-focus: #fdba74;
+  --color-primary-on-dark: #fdba74;
+  --color-on-primary: #0f172a;
+}
+
+/* 헤더 아래 귤색에서 하늘색으로 이어지는 얇은 선 */
+:root[data-decor="memory"] .header::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #f97316, #fdba74 35%, #93c5fd 70%, #3b82f6);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* 배너 위 여백이 메인 영역 밖으로 빠져나가 흰 띠가 생기지 않게 한다 */
+:root[data-decor="memory"] .main-page {
+  display: flow-root;
+}
+
+/* ===== 배너 ===== */
+/* 장면 색은 변수로 두고 다크 테마에서 바꾼다 */
+:root[data-decor="memory"] .memory-banner {
+  --memory-sky-top: #b9c8d8;
+  --memory-sky-bottom: #e8eef4;
+  --memory-hill: #a3b4c6;
+  --memory-sea: #bccbd9;
+  --memory-ice: rgba(255, 255, 255, 0.85);
+  --memory-horizon: rgba(71, 85, 105, 0.35);
+  --memory-shore: #f3f6f9;
+  --memory-foam: #ffffff;
+  --memory-step: #8a9bb0;
+  --memory-title: #1e293b;
+  --memory-text: #475569;
+  --memory-eyebrow: #c2410c;
+  --memory-border: rgba(100, 116, 139, 0.22);
+
+  position: relative;
+  width: min(100% - 48px, var(--max-width-content));
+  min-height: 340px;
+  margin: var(--space-lg) auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  align-items: start;
+  gap: var(--space-lg);
+  padding: 36px 40px 40px;
+  overflow: hidden;
+  border: 1px solid var(--memory-border);
+  border-radius: 24px;
+  background: linear-gradient(180deg, var(--memory-sky-top) 0%, var(--memory-sky-bottom) 55%);
+  box-shadow: 0 18px 48px rgba(30, 41, 59, 0.12);
+}
+
+:root[data-decor="memory"][data-theme="dark"] .memory-banner {
+  --memory-sky-top: #0c1628;
+  --memory-sky-bottom: #24354f;
+  --memory-hill: #1a2840;
+  --memory-sea: #1c2d46;
+  --memory-ice: rgba(147, 197, 253, 0.32);
+  --memory-horizon: rgba(191, 219, 254, 0.35);
+  --memory-shore: #2a3a54;
+  --memory-foam: rgba(226, 232, 240, 0.45);
+  --memory-step: #14203a;
+  --memory-title: #f1f5f9;
+  --memory-text: #cbd5e1;
+  --memory-eyebrow: #fdba74;
+  --memory-border: rgba(148, 163, 184, 0.2);
+
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.4);
+}
+
+/* 하늘 위쪽에 번지는 옅은 귤빛 */
+:root[data-decor="memory"] .memory-banner::before {
+  content: "";
+  position: absolute;
+  top: -120px;
+  right: 18%;
+  width: 360px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(251, 146, 60, 0.28), transparent);
+  pointer-events: none;
+}
+
+/* 바닷가 장면은 카드 뒤에 깔린다 */
+:root[data-decor="memory"] .memory-banner__scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+:root[data-decor="memory"] .memory-scene__cloud {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.45);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+:root[data-decor="memory"][data-theme="dark"] .memory-scene__cloud {
+  stroke: rgba(148, 163, 184, 0.16);
+}
+
+:root[data-decor="memory"] .memory-scene__hill {
+  fill: var(--memory-hill);
+  opacity: 0.6;
+}
+
+:root[data-decor="memory"] .memory-scene__sea {
+  fill: var(--memory-sea);
+}
+
+:root[data-decor="memory"] .memory-scene__horizon {
+  stroke: var(--memory-horizon);
+  stroke-width: 1;
+}
+
+:root[data-decor="memory"] .memory-scene__ice {
+  fill: none;
+  stroke: var(--memory-ice);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+:root[data-decor="memory"] .memory-scene__shore {
+  fill: var(--memory-shore);
+}
+
+:root[data-decor="memory"] .memory-scene__foam {
+  fill: none;
+  stroke: var(--memory-foam);
+  stroke-width: 2;
+}
+
+:root[data-decor="memory"] .memory-scene__step {
+  fill: var(--memory-step);
+}
+
+/* 글 */
+:root[data-decor="memory"] .memory-banner__text {
+  position: relative;
+  z-index: 1;
+  max-width: 460px;
+}
+
+:root[data-decor="memory"] .memory-banner__eyebrow {
+  margin: 0 0 var(--space-xs);
+  color: var(--memory-eyebrow);
+  font-size: var(--font-size-fine);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+:root[data-decor="memory"] .memory-banner__text h2 {
+  margin: 0;
+  color: var(--memory-title);
+  font-size: clamp(24px, 3.2vw, 32px);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+}
+
+:root[data-decor="memory"] .memory-banner__text p:not(.memory-banner__eyebrow) {
+  margin: var(--space-sm) 0 0;
+  color: var(--memory-text);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+:root[data-decor="memory"] .memory-banner__link {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  margin-top: var(--space-md);
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.28);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+:root[data-decor="memory"] .memory-banner__link:hover {
+  background: var(--color-primary-focus);
+  transform: translateY(-1px);
+}
+
+:root[data-decor="memory"] .memory-banner__link:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 3px;
+}
+
+/* ===== 즉석 사진 ===== */
+:root[data-decor="memory"] .memory-banner__photos {
+  position: relative;
+  z-index: 1;
+  height: 220px;
+  /* 사진이 바닷가 쪽에 놓이도록 조금 내린다 */
+  margin: 44px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+:root[data-decor="memory"] .memory-photo {
+  position: absolute;
+  width: 112px;
+  padding: 8px 8px 0;
+  border-radius: 3px;
+  background: #fbfaf6;
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.22), 0 1px 2px rgba(15, 23, 42, 0.2);
+}
+
+/* 사진마다 자리와 기울기를 다르게 둔다 */
+:root[data-decor="memory"] .memory-photo:nth-child(1) {
+  top: 18px;
+  left: 0;
+  transform: rotate(-8deg);
+}
+
+:root[data-decor="memory"] .memory-photo:nth-child(2) {
+  top: 0;
+  left: 98px;
+  transform: rotate(5deg);
+}
+
+:root[data-decor="memory"] .memory-photo:nth-child(3) {
+  top: 44px;
+  left: 200px;
+  transform: rotate(-3deg);
+}
+
+:root[data-decor="memory"] .memory-photo:nth-child(4) {
+  top: 12px;
+  left: 300px;
+  transform: rotate(9deg);
+}
+
+:root[data-decor="memory"] .memory-photo__image {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 1px;
+}
+
+/* 사진 속 장면은 색 번짐으로만 그린다 */
+:root[data-decor="memory"] .memory-photo__image--sunset {
+  background:
+    radial-gradient(circle at 62% 58%, #fdba74 0 12%, #f97316 20%, transparent 44%),
+    linear-gradient(180deg, #60a5fa 0%, #c7d2fe 52%, #475569 53%, #334155 100%);
+}
+
+:root[data-decor="memory"] .memory-photo__image--ice {
+  background:
+    radial-gradient(ellipse at 30% 30%, rgba(255, 255, 255, 0.9), transparent 40%),
+    linear-gradient(160deg, #dbeafe 0%, #93c5fd 45%, #1d4ed8 100%);
+}
+
+:root[data-decor="memory"] .memory-photo__image--glow {
+  background:
+    radial-gradient(circle at 40% 42%, #fed7aa 0 10%, #fb923c 26%, transparent 55%),
+    radial-gradient(circle at 75% 78%, #93c5fd, transparent 45%),
+    linear-gradient(135deg, #1e293b, #475569);
+}
+
+:root[data-decor="memory"] .memory-photo__image--shore {
+  background:
+    radial-gradient(circle at 24% 70%, #f97316 0 6%, transparent 8%),
+    linear-gradient(180deg, #94a3b8 0%, #cbd5e1 48%, #e2e8f0 49%, #f8fafc 100%);
+}
+
+:root[data-decor="memory"] .memory-photo__caption {
+  display: block;
+  padding: 6px 2px 8px;
+  color: #64748b;
+  font-size: 11px;
+  font-style: italic;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 지워졌다 다시 돌아오는 사진: 흐려지고 색이 빠지다가 또렷해진다 */
+:root[data-decor="memory"] .memory-photo--fading .memory-photo__image,
+:root[data-decor="memory"] .memory-photo--fading .memory-photo__caption {
+  animation: memory-erase 9s ease-in-out infinite;
+}
+
+:root[data-decor="memory"] .memory-photo:nth-child(4) .memory-photo__image,
+:root[data-decor="memory"] .memory-photo:nth-child(4) .memory-photo__caption {
+  animation-delay: -4.5s;
+}
+
+@keyframes memory-erase {
+  0%,
+  30% {
+    opacity: 1;
+    filter: blur(0) saturate(1);
+  }
+
+  55%,
+  70% {
+    opacity: 0.18;
+    filter: blur(6px) saturate(0.2);
+  }
+
+  100% {
+    opacity: 1;
+    filter: blur(0) saturate(1);
+  }
+}
+
+/* 좁은 화면에서는 사진을 글 아래로 내린다 */
+@media (max-width: 860px) {
+  :root[data-decor="memory"] .memory-banner {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px 24px 32px;
+  }
+
+  :root[data-decor="memory"] .memory-banner__photos {
+    height: 170px;
+    margin: var(--space-xs) 0 0;
+  }
+
+  :root[data-decor="memory"] .memory-photo {
+    width: 88px;
+  }
+
+  /* 카드 폭에 맞춰 사진 간격을 비율로 둔다 */
+  :root[data-decor="memory"] .memory-photo:nth-child(2) {
+    left: 23%;
+  }
+
+  :root[data-decor="memory"] .memory-photo:nth-child(3) {
+    left: 46%;
+  }
+
+  :root[data-decor="memory"] .memory-photo:nth-child(4) {
+    left: calc(100% - 92px);
+  }
+
+  /* 세로로 긴 카드에서는 늘어나 보이는 구름과 발자국을 숨긴다 */
+  :root[data-decor="memory"] .memory-scene__cloud,
+  :root[data-decor="memory"] .memory-scene__step {
+    display: none;
+  }
+}
+
+/* 움직임 줄이기를 켠 사용자에게는 사진을 멈춰 둔다 */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-decor="memory"] .memory-photo--fading .memory-photo__image,
+  :root[data-decor="memory"] .memory-photo--fading .memory-photo__caption {
+    animation: none;
+  }
+
+  :root[data-decor="memory"] .memory-banner__link {
+    transition: none;
+  }
+}

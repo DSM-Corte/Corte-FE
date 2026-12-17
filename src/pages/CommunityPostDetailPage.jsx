@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { getCurrentUserId } from "../api/AuthApi";
 import {
   BOARD_POST_TYPES,
@@ -29,7 +29,10 @@ function getPostTypeLabel(type) {
 function CommunityPostDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [post, setPost] = useState(null);
+  const listUrl = location.state?.listUrl ??
+    (post?.type ? `/community?type=${post.type}` : "/community");
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [activeSnippet, setActiveSnippet] = useState(null);
@@ -78,11 +81,11 @@ function CommunityPostDetailPage() {
 
     try {
       await deleteBoardPost(id);
-      navigate("/community", { replace: true });
+      navigate(listUrl, { replace: true });
     } catch (error) {
       if (error.code === "B001") {
         // 이미 삭제된 글이라 목록으로 돌아간다
-        navigate("/community", { replace: true });
+        navigate(listUrl, { replace: true });
         return;
       }
 
@@ -107,7 +110,7 @@ function CommunityPostDetailPage() {
             ? "게시글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
             : "게시글을 찾을 수 없습니다."}
         </p>
-        <Link to="/community">커뮤니티로 돌아가기</Link>
+        <Link to={listUrl}>커뮤니티로 돌아가기</Link>
       </main>
     );
   }
@@ -120,7 +123,7 @@ function CommunityPostDetailPage() {
   return (
     <main className="community-post-page">
       <section className="community-post-hero">
-        <Link to={`/community?type=${post.type}`} className="community-post-back">
+        <Link to={listUrl} className="community-post-back">
           커뮤니티로 돌아가기
         </Link>
 
@@ -142,7 +145,9 @@ function CommunityPostDetailPage() {
 
         {isAuthor && (
           <div className="community-post-actions">
-            <Link to={`/community/posts/${post.id}/edit`}>수정</Link>
+            <Link to={`/community/posts/${post.id}/edit`} state={{ listUrl }}>
+              수정
+            </Link>
             <button type="button" onClick={handleDelete} disabled={isDeleting}>
               {isDeleting ? "삭제 중..." : "삭제"}
             </button>

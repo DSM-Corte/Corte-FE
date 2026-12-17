@@ -16,8 +16,14 @@
   font-weight: var(--font-weight-bold);
 }
 
+/* 다른 화면 제목(커뮤니티, 문제 목록)과 같은 크기로 맞춘다 */
 .admin__head h1 {
-  margin: 0 0 var(--space-md);
+  margin: 0 0 var(--space-lg);
+  color: var(--color-ink);
+  font-size: var(--font-size-display-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: 0;
 }
 
 .admin__menu {
@@ -59,24 +65,78 @@
 
 .admin-panel__head h2 {
   margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-tagline);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+/* 제목 옆 개수는 제목 바로 뒤에 붙이고 버튼은 오른쪽 끝에 둔다 */
+.admin-panel__count {
+  margin-right: auto;
+  color: var(--color-muted);
+  font-size: var(--font-size-caption);
+}
+
+/* 패널 안의 작은 제목(문제 목록, 새 테스트케이스) */
+.admin-subheading {
+  margin: var(--space-lg) 0 var(--space-sm);
+  color: var(--color-ink);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
 }
 
 .admin-primary-link {
   padding: var(--space-xs) var(--space-md);
   border-radius: var(--radius-pill);
   background: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-on-primary);
   font-weight: var(--font-weight-bold);
   text-decoration: none;
 }
 
+/* 성공 문구 */
 .admin-message {
   margin: var(--space-sm) 0;
   color: var(--color-primary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
 }
 
+/* 실패 문구는 빨간 글씨로 성공과 구분한다 */
+.admin-message--error {
+  color: var(--color-error);
+}
+
+/* 목록을 불러오지 못했을 때. 결과 없음과 구분되게 빨간 테두리 상자로 보여준다 */
 .admin-error {
   color: var(--color-error);
+}
+
+div.admin-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin: var(--space-sm) 0;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-md);
+}
+
+div.admin-error p {
+  margin: 0;
+}
+
+/* 결과 없음은 회색 안내 상자로 보여준다 */
+.admin-empty {
+  margin: var(--space-sm) 0;
+  padding: var(--space-xl) var(--space-md);
+  border: 1px dashed var(--color-hairline);
+  border-radius: var(--radius-md);
+  color: var(--color-muted);
+  text-align: center;
 }
 
 .admin-hint {
@@ -106,14 +166,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-}
-
-.admin-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-md);
-  margin-top: var(--space-md);
 }
 
 .admin-form {
@@ -300,4 +352,89 @@
   color: var(--color-primary);
   font-size: 56px;
   font-weight: var(--font-weight-bold);
+}
+
+/* =========================
+  입력칸
+  공통 Input은 크기를 정하지 않아 관리자 화면에서 높이·여백을 정한다
+========================= */
+
+.admin .input {
+  height: 44px;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-canvas);
+  color: var(--color-body);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-regular);
+}
+
+.admin textarea.input {
+  height: auto;
+  padding: var(--space-sm);
+  line-height: var(--line-height-body);
+}
+
+.admin select.input {
+  cursor: pointer;
+}
+
+.admin .input:focus {
+  border-color: var(--color-primary);
+}
+
+.admin .input:focus-visible {
+  outline: 2px solid var(--color-primary-focus);
+  outline-offset: 1px;
+}
+
+/* 한 줄 폼의 입력칸이 너무 좁지 않게 한다 */
+.admin-inline-form label {
+  min-width: 280px;
+}
+
+/* =========================
+  보조 버튼
+  배경 없는 버튼과 보조 링크도 테두리를 둘러 누를 수 있는 것으로 보이게 한다
+========================= */
+
+.admin .button--ghost,
+.admin-secondary-link {
+  border: 1px solid var(--color-hairline);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.admin-secondary-link {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-caption);
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.admin .button--ghost:hover:not(:disabled),
+.admin-secondary-link:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-canvas-parchment);
+}
+
+.admin-secondary-link:focus-visible {
+  outline: 2px solid var(--color-primary-focus);
+  outline-offset: 2px;
+}
+
+/* 삭제·빼기처럼 되돌리기 어려운 버튼 */
+.admin .admin-danger-button {
+  color: var(--color-error);
+}
+
+.admin .admin-danger-button:hover:not(:disabled) {
+  border-color: var(--color-error);
 }

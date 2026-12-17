@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { getMyGithub, saveMyGithub } from "../../api/AdminApi";
 import Button from "../../components/common/Button";
+import Input from "../../components/common/Input";
+import AdminMessage from "./AdminMessage";
 
 // 관리자 본인의 풀이 저장 레포 연동 정보. 연동되면 처음 맞힌 문제의 풀이가 그 레포에 저장된다
 function AdminGithubPage() {
@@ -8,7 +10,7 @@ function AdminGithubPage() {
   const [form, setForm] = useState({ installationId: "", owner: "", repo: "" });
   const [isLinked, setIsLinked] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(null);
 
   useEffect(() => {
     let ignore = false;
@@ -43,7 +45,7 @@ function AdminGithubPage() {
     if (isSaving) return;
 
     setIsSaving(true);
-    setMessage("");
+    setMessage(null);
 
     try {
       await saveMyGithub({
@@ -52,9 +54,9 @@ function AdminGithubPage() {
         repo: form.repo.trim(),
       });
       setIsLinked(true);
-      setMessage("연동 정보를 저장했습니다.");
+      setMessage({ text: "연동 정보를 저장했습니다.", isError: false });
     } catch (error) {
-      setMessage(error.message);
+      setMessage({ text: error.message, isError: true });
     } finally {
       setIsSaving(false);
     }
@@ -71,7 +73,7 @@ function AdminGithubPage() {
         )}
       </div>
       <p className="admin-hint">
-        GitHub App을 레포에 설치한 뒤 설치 ID와 레포 주인(owner), 레포 이름을 입력하세요.
+        GitHub App을 레포에 설치한 뒤 설치 ID와 레포 소유자, 레포 이름을 입력하세요.
         연동되면 처음 맞힌 문제의 풀이가 그 레포에 자동 저장됩니다.
       </p>
 
@@ -83,21 +85,21 @@ function AdminGithubPage() {
           <div className="admin-form__grid">
             <label>
               설치 ID
-              <input className="input" type="number" min="1" required value={form.installationId}
+              <Input type="number" min="1" required value={form.installationId}
                 onChange={(event) => updateField("installationId", event.target.value)} />
             </label>
             <label>
-              owner
-              <input className="input" required value={form.owner}
+              레포 소유자 (GitHub 아이디 또는 조직)
+              <Input required value={form.owner}
                 onChange={(event) => updateField("owner", event.target.value)} />
             </label>
             <label>
-              repo
-              <input className="input" required value={form.repo}
+              레포 이름
+              <Input required value={form.repo}
                 onChange={(event) => updateField("repo", event.target.value)} />
             </label>
           </div>
-          {message && <p className="admin-message" role="status">{message}</p>}
+          <AdminMessage message={message} />
           <div className="admin-form__actions">
             <Button type="submit" loading={isSaving}>저장</Button>
           </div>

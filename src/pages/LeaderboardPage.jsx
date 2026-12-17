@@ -48,6 +48,8 @@ function LeaderboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [reloadCount, setReloadCount] = useState(0);
+  // 처음 불러오는 중에는 0명과 빈 목록 문구를 보여주지 않는다
+  const isFirstLoading = isLoading && pagination.items.length === 0;
 
   useEffect(() => {
     let ignore = false;
@@ -191,10 +193,16 @@ function LeaderboardPage() {
         </form>
 
         <div className="leaderboard-count-row">
-          <p className="problem-count">
-            <strong>{pagination.totalCount.toLocaleString()}</strong>명
-          </p>
-          {isLoading && <span className="leaderboard-loading">불러오는 중</span>}
+          {!isFirstLoading && (
+            <p className="problem-count">
+              <strong>{pagination.totalCount.toLocaleString()}</strong>명
+            </p>
+          )}
+          {isLoading && (
+            <span className="leaderboard-loading" role="status">
+              불러오는 중
+            </span>
+          )}
         </div>
 
         <LeaderboardSort
@@ -216,12 +224,14 @@ function LeaderboardPage() {
           </div>
         ) : (
           <>
-            <LeaderboardTable entries={pagination.items} />
-            <LeaderboardPagination
-              pagination={pagination}
-              onPageChange={setPage}
-              onPageSizeChange={updatePageSize}
-            />
+            <LeaderboardTable entries={pagination.items} isLoading={isLoading} />
+            {!isFirstLoading && (
+              <LeaderboardPagination
+                pagination={pagination}
+                onPageChange={setPage}
+                onPageSizeChange={updatePageSize}
+              />
+            )}
           </>
         )}
       </section>

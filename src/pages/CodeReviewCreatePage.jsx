@@ -25,11 +25,19 @@ function CodeReviewCreatePage() {
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  // 제출이 없을 때(403·404, 주소에 제출 번호 없음)와 그 밖의 불러오기 실패를 나눈다
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     let ignore = false;
 
     async function fetchSubmission() {
+      // 주소에 제출 번호가 없으면 요청하지 않고 빈 상태를 보여준다
+      if (!submissionId) {
+        setIsLoading(false);
+        return;
+      }
+
       try {
         const nextSubmission = await getSubmission(submissionId);
 
@@ -43,12 +51,8 @@ function CodeReviewCreatePage() {
           .then((problem) => !ignore && setProblemTitle(problem.title))
           .catch(() => {});
       } catch (error) {
-        if (!ignore) {
-          setMessage(
-            [403, 404].includes(error.status)
-              ? "제출 기록을 찾을 수 없습니다."
-              : error.message,
-          );
+        if (!ignore && ![403, 404].includes(error.status)) {
+          setLoadError(error.message || "제출 기록을 불러오지 못했습니다.");
         }
       } finally {
         if (!ignore) {
@@ -89,9 +93,26 @@ function CodeReviewCreatePage() {
 
   if (!submission) {
     return (
-      <main className="code-review-state">
-        <p>{message || "리뷰를 요청할 제출을 찾을 수 없습니다."}</p>
-        <Link to="/submissions">제출 기록으로 돌아가기</Link>
+      <main className="code-review-page">
+        <section className="code-review-create-shell code-review-create-shell--empty">
+          <div className="code-review-empty-card">
+            <h1>리뷰를 요청할 제출을 찾을 수 없습니다</h1>
+            {loadError ? (
+              <p role="alert">{loadError}</p>
+            ) : (
+              <p>
+                코드 리뷰는 정답 처리된 내 제출로 요청할 수 있습니다. 제출 기록에서 정답 제출을 고른 뒤
+                리뷰 요청 버튼을 눌러주세요.
+              </p>
+            )}
+            <div className="code-review-empty-card__actions">
+              <Link to="/submissions" className="code-review-empty-card__primary">
+                제출 기록으로
+              </Link>
+              <Link to="/problems">문제 목록으로</Link>
+            </div>
+          </div>
+        </section>
       </main>
     );
   }

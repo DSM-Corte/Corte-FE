@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { getReviewRequests } from "../api/CodeReviewApi";
 import { formatSubmittedAt, getLanguageLabel } from "../api/JudgeApi";
+import Button from "../components/common/Button";
+import Pagination from "../components/common/Pagination";
 import "./CodeReviewPage.css";
 
 function CodeReviewPage() {
@@ -11,6 +13,8 @@ function CodeReviewPage() {
   const [problemInput, setProblemInput] = useState(problemId);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  // 다시 시도 버튼을 누르면 값이 바뀌어 목록을 새로 불러온다
+  const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
     let ignore = false;
@@ -30,7 +34,7 @@ function CodeReviewPage() {
         }
       } catch (fetchError) {
         if (!ignore) {
-          setError(fetchError.message);
+          setError(fetchError.message || "코드 리뷰 목록을 불러오지 못했습니다.");
         }
       }
     }
@@ -40,7 +44,7 @@ function CodeReviewPage() {
     return () => {
       ignore = true;
     };
-  }, [problemId, page]);
+  }, [problemId, page, reloadCount]);
 
   function handleFilterSubmit(event) {
     event.preventDefault();
@@ -91,30 +95,40 @@ function CodeReviewPage() {
           onSubmit={handleFilterSubmit}
         >
           <div className="code-review-problem-search__input">
+            {/* 문제 번호는 숫자만 받는다 */}
             <input
               value={problemInput}
-              onChange={(event) => setProblemInput(event.target.value)}
+              onChange={(event) => setProblemInput(event.target.value.replace(/\D/g, ""))}
               placeholder="문제 번호로 필터"
               inputMode="numeric"
               aria-label="문제 번호"
             />
-            <button type="submit">검색</button>
+            <Button type="submit" size="small">
+              검색
+            </Button>
             {problemId && (
-              <button
+              <Button
                 type="button"
+                variant="pearl"
+                size="small"
                 onClick={() => {
                   setProblemInput("");
                   setSearchParams({});
                 }}
               >
                 필터 해제
-              </button>
+              </Button>
             )}
           </div>
         </form>
 
         {error ? (
-          <p className="code-review-empty">{error}</p>
+          <div className="code-review-error" role="alert">
+            <p>{error}</p>
+            <Button type="button" size="small" onClick={() => setReloadCount(reloadCount + 1)}>
+              다시 시도
+            </Button>
+          </div>
         ) : !result ? (
           <p className="code-review-empty">코드 리뷰를 불러오는 중입니다.</p>
         ) : reviews.length === 0 ? (
@@ -147,26 +161,14 @@ function CodeReviewPage() {
           </div>
         )}
 
-        {result && result.totalPages > 1 && (
-          <nav className="code-review-pagination" aria-label="페이지 이동">
-            <button
-              type="button"
-              disabled={result.page <= 0}
-              onClick={() => movePage(result.page - 1)}
-            >
-              이전
-            </button>
-            <span>
-              {result.page + 1} / {result.totalPages}
-            </span>
-            <button
-              type="button"
-              disabled={result.page + 1 >= result.totalPages}
-              onClick={() => movePage(result.page + 1)}
-            >
-              다음
-            </button>
-          </nav>
+        {/* 서버 페이지는 0부터 세고 Pagination은 1부터 센다 */}
+        {result && (
+          <Pagination
+            currentPage={result.page + 1}
+            totalPages={result.totalPages}
+            onPageChange={(nextPage) => movePage(nextPage - 1)}
+            label="코드 리뷰 목록 페이지"
+          />
         )}
       </section>
     </main>

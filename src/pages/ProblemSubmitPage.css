@@ -651,6 +651,11 @@
   text-align: center;
 }
 
+/* 열릴 때 창 자체로 포커스를 옮기므로 창 전체 테두리는 그리지 않는다 */
+.submit-modal__dialog:focus {
+  outline: none;
+}
+
 .submit-modal__eyebrow {
   margin: var(--space-xs) 0 0;
   color: var(--color-muted);

@@ -97,7 +97,7 @@ function MyProblemAnalysis() {
       {result.loading ? <p role="status">풀이 통계를 불러오는 중입니다.</p> : result.error ? (
         <div role="alert">
           <p>풀이 통계를 불러오지 못했습니다. {result.error}</p>
-          <button type="button" onClick={() => { setResult({ loading: true }); setRetry(retry + 1); }}>다시 불러오기</button>
+          <button type="button" onClick={() => { setResult({ loading: true }); setRetry(retry + 1); }}>다시 시도</button>
         </div>
       ) : (
         <ProblemStatsView stats={result.stats} />

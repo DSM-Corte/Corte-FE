@@ -5,9 +5,25 @@ function formatPercent(value) {
   return `${Number(value).toFixed(1)}%`;
 }
 
-function LeaderboardTable({ entries }) {
+// 처음 불러오는 동안 보여줄 빈 줄 수
+const SKELETON_ROW_COUNT = 5;
+const SKELETON_ROWS = [];
+for (let index = 0; index < SKELETON_ROW_COUNT; index += 1) {
+  SKELETON_ROWS.push(index);
+}
+
+function LeaderboardTable({ entries, isLoading = false }) {
+  // 아직 보여줄 결과가 없을 때만 불러오는 중 줄을 보여준다
+  // 다시 불러올 때는 이전 결과를 그대로 둔다
+  const showSkeleton = isLoading && entries.length === 0;
+
   return (
-    <div className="leaderboard-table" role="table" aria-label="리더보드">
+    <div
+      className="leaderboard-table"
+      role="table"
+      aria-label="리더보드"
+      aria-busy={isLoading}
+    >
       <div className="leaderboard-table__row leaderboard-table__row--head" role="row">
         <span role="columnheader">순위</span>
         <span role="columnheader">유저</span>
@@ -44,7 +60,27 @@ function LeaderboardTable({ entries }) {
         </Link>
       ))}
 
-      {entries.length === 0 && (
+      {showSkeleton && (
+        <>
+          {SKELETON_ROWS.map((rowIndex) => (
+            <div
+              className="leaderboard-table__row leaderboard-table__row--skeleton"
+              aria-hidden="true"
+              key={rowIndex}
+            >
+              <span className="leaderboard-table__skeleton" />
+              <span className="leaderboard-table__skeleton" />
+              <span className="leaderboard-table__skeleton" />
+              <span className="leaderboard-table__skeleton" />
+              <span className="leaderboard-table__skeleton" />
+              <span className="leaderboard-table__skeleton" />
+              <span className="leaderboard-table__skeleton" />
+            </div>
+          ))}
+        </>
+      )}
+
+      {!showSkeleton && entries.length === 0 && (
         <div className="leaderboard-table__empty" role="row">
           조건에 맞는 유저가 없습니다.
         </div>

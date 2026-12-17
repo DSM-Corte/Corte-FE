@@ -9,7 +9,9 @@ import {
 } from "../../api/AdminApi";
 import { judgeLanguageOptions } from "../../api/JudgeApi";
 import Button from "../../components/common/Button";
+import Input from "../../components/common/Input";
 import ProblemStatement from "../../components/problems/ProblemStatement";
+import AdminMessage from "./AdminMessage";
 import AdminTestCaseSection from "./AdminTestCaseSection";
 
 // 새 문제는 실제 문제 화면이 나눠 보여주는 제목줄 틀을 미리 채워 둔다
@@ -93,7 +95,7 @@ function AdminProblemEditPage() {
   const [form, setForm] = useState(createEmptyForm);
   const [loadState, setLoadState] = useState(isNew ? { done: true } : { loading: true });
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(null);
 
   useEffect(() => {
     if (isNew) {
@@ -137,7 +139,7 @@ function AdminProblemEditPage() {
     }
 
     setIsSaving(true);
-    setMessage("");
+    setMessage(null);
 
     try {
       if (isNew) {
@@ -149,10 +151,10 @@ function AdminProblemEditPage() {
 
       const updated = await updateProblem(id, toRequest(form));
       setForm(toForm(updated));
-      setMessage("저장했습니다.");
+      setMessage({ text: "저장했습니다.", isError: false });
     } catch (error) {
       // 실패하면 입력값은 그대로 두고 서버 문구를 보여준다
-      setMessage(error.message);
+      setMessage({ text: error.message, isError: true });
     } finally {
       setIsSaving(false);
     }
@@ -166,7 +168,7 @@ function AdminProblemEditPage() {
     return (
       <section className="admin-panel">
         <p className="admin-error" role="alert">{loadState.error}</p>
-        <Link to="/admin/problems">문제 목록으로</Link>
+        <Link to="/admin/problems" className="admin-secondary-link">문제 목록으로</Link>
       </section>
     );
   }
@@ -176,24 +178,24 @@ function AdminProblemEditPage() {
       <section className="admin-panel">
         <div className="admin-panel__head">
           <h2>{isNew ? "새 문제" : `#${id} 문제 수정`}</h2>
-          <Link to="/admin/problems">목록으로</Link>
+          <Link to="/admin/problems" className="admin-secondary-link">목록으로</Link>
         </div>
 
         <form className="admin-form" onSubmit={handleSubmit}>
           <div className="admin-form__grid">
             <label>
               제목
-              <input className="input" required maxLength={200} value={form.title}
+              <Input required maxLength={200} value={form.title}
                 onChange={(event) => updateField("title", event.target.value)} />
             </label>
             <label>
               분류
-              <input className="input" required maxLength={50} value={form.category}
+              <Input required maxLength={50} value={form.category}
                 onChange={(event) => updateField("category", event.target.value)} />
             </label>
             <label>
               태그 (쉼표로 구분, 최대 10개)
-              <input className="input" value={form.tags} placeholder="구현, 수학"
+              <Input value={form.tags} placeholder="구현, 수학"
                 onChange={(event) => updateField("tags", event.target.value)} />
             </label>
             <label>
@@ -208,12 +210,12 @@ function AdminProblemEditPage() {
             </label>
             <label>
               시간 제한 (ms)
-              <input className="input" type="number" required min="1" value={form.timeLimitMs}
+              <Input type="number" required min="1" value={form.timeLimitMs}
                 onChange={(event) => updateField("timeLimitMs", event.target.value)} />
             </label>
             <label>
               메모리 제한 (MB)
-              <input className="input" type="number" required min="1" value={form.memoryLimitMb}
+              <Input type="number" required min="1" value={form.memoryLimitMb}
                 onChange={(event) => updateField("memoryLimitMb", event.target.value)} />
             </label>
           </div>
@@ -223,7 +225,7 @@ function AdminProblemEditPage() {
             {judgeLanguageOptions.map((language) => (
               <label key={language.key}>
                 {language.label}
-                <input className="input" type="number" min="6" max="1024"
+                <Input type="number" min="6" max="1024"
                   value={form.languageMemoryLimits[language.key] ?? ""}
                   onChange={(event) => updateLanguageLimit(language.key, event.target.value)} />
               </label>
@@ -243,7 +245,7 @@ function AdminProblemEditPage() {
             </div>
           </div>
 
-          {message && <p className="admin-message" role="status">{message}</p>}
+          <AdminMessage message={message} />
 
           <div className="admin-form__actions">
             <Button type="submit" loading={isSaving}>

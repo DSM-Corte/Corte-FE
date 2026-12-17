@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { getAuthToken, isAuthenticated } from "./api/AuthApi";
 import { getMyTheme, updateMyTheme } from "./api/UserApi";
+import DecorCanvas from "./components/decor/DecorCanvas";
+import { DECOR_OPTIONS } from "./components/decor/decorThemes";
 import Header from "./components/layout/Header";
 import CodeReviewPage from "./pages/CodeReviewPage";
 import CodeReviewCreatePage from "./pages/CodeReviewCreatePage";
@@ -13,6 +15,7 @@ import LeaderboardPage from "./pages/LeaderboardPage";
 import LoginPage from "./pages/LoginPage";
 import MainPage from "./pages/MainPage";
 import MyPage from "./pages/MyPage";
+import NotFoundPage from "./pages/NotFoundPage";
 import ProblemDetailPage from "./pages/ProblemDetailPage";
 import ProblemListPage from "./pages/ProblemListPage";
 import ProblemSetCreatePage from "./pages/ProblemSetCreatePage";
@@ -32,6 +35,7 @@ import "./styles/dark-overrides.css";
 
 const THEME_STORAGE_KEY = "cotre_theme";
 const ACCENT_STORAGE_KEY = "cotre_accent";
+const DECOR_STORAGE_KEY = "corte_decor";
 const ACCENT_COLORS = ["red", "orange", "yellow", "green", "blue", "indigo", "violet", "pink"];
 
 function getInitialAccent() {
@@ -42,6 +46,20 @@ function getInitialAccent() {
   }
 
   return "blue";
+}
+
+// 고른 꾸미기 테마가 없으면 12월과 1월에는 겨울 꾸미기를 켜고, 그 밖에는 끈다
+function getInitialDecor() {
+  const storedDecor = window.localStorage.getItem(DECOR_STORAGE_KEY);
+
+  for (const option of DECOR_OPTIONS) {
+    if (option.value === storedDecor) {
+      return storedDecor;
+    }
+  }
+
+  const month = new Date().getMonth();
+  return month === 11 || month === 0 ? "winter" : "none";
 }
 
 // 저장 요청을 하나씩 차례로 보내서 서버에 마지막으로 고른 값이 남게 한다
@@ -68,6 +86,42 @@ function getInitialTheme() {
     : "light";
 }
 
+// 주소에 맞는 브라우저 탭 제목을 정한다. 위에서부터 먼저 맞는 것을 쓴다
+const PAGE_TITLES = [
+  [/^\/$/, ""],
+  [/^\/login$/, "로그인"],
+  [/^\/signup$/, "회원가입"],
+  [/^\/problems$/, "문제 목록"],
+  [/^\/problems\/[^/]+\/submit$/, "코드 제출"],
+  [/^\/problems\/[^/]+\/submissions$/, "문제 제출 기록"],
+  [/^\/problems\/[^/]+$/, "문제"],
+  [/^\/submissions\/[^/]+$/, "제출 상세"],
+  [/^\/submissions$/, "제출 기록"],
+  [/^\/problem-sets\/new$/, "문제집 만들기"],
+  [/^\/problem-sets$/, "문제집"],
+  [/^\/code-review\/new$/, "코드 리뷰 요청"],
+  [/^\/code-review\/[^/]+$/, "코드 리뷰"],
+  [/^\/code-review$/, "코드 리뷰"],
+  [/^\/community\/write$/, "글쓰기"],
+  [/^\/community\/posts\/[^/]+\/edit$/, "글 수정"],
+  [/^\/community\/posts\/[^/]+$/, "게시글"],
+  [/^\/community$/, "커뮤니티"],
+  [/^\/leaderboard$/, "리더보드"],
+  [/^\/mypage$/, "마이페이지"],
+  [/^\/users\/[^/]+$/, "프로필"],
+  [/^\/admin/, "관리자"],
+];
+
+function getPageTitle(pathname) {
+  for (const [pattern, title] of PAGE_TITLES) {
+    if (pattern.test(pathname)) {
+      return title ? `${title} - CORTE` : "CORTE";
+    }
+  }
+
+  return "페이지를 찾을 수 없음 - CORTE";
+}
+
 function ProtectedRoute({ children, message }) {
   const location = useLocation();
 
@@ -87,7 +141,7 @@ function ProtectedRoute({ children, message }) {
   return children;
 }
 
-function AppRoutes({ theme, accent, onToggleTheme, onChangeTheme, onChangeAccent, onLoadServerTheme }) {
+function AppRoutes({ theme, accent, decor, onChangeDecor, onToggleTheme, onChangeTheme, onChangeAccent, onLoadServerTheme }) {
   const location = useLocation();
   const isAuthPage = ["/login", "/signup"].includes(location.pathname);
   const token = getAuthToken();
@@ -101,11 +155,25 @@ function AppRoutes({ theme, accent, onToggleTheme, onChangeTheme, onChangeAccent
     onLoadServerTheme();
   }, [token, onLoadServerTheme]);
 
+  // 다른 화면으로 옮기면 탭 제목을 바꾸고 맨 위부터 보여준다
+  useEffect(() => {
+    document.title = getPageTitle(location.pathname);
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
   return (
     <>
-      {!isAuthPage && <Header theme={theme} onToggleTheme={onToggleTheme} />}
+      {!isAuthPage && (
+        <Header
+          theme={theme}
+          onToggleTheme={onToggleTheme}
+          decor={decor}
+          onChangeDecor={onChangeDecor}
+        />
+      )}
+      <DecorCanvas decor={decor} />
       <Routes>
-        <Route path="/" element={<MainPage />} />
+        <Route path="/" element={<MainPage decor={decor} />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route
@@ -217,6 +285,7 @@ function AppRoutes({ theme, accent, onToggleTheme, onChangeTheme, onChangeAccent
           <Route path="workbooks/:id" element={<AdminWorkbookDetailPage />} />
           <Route path="github" element={<AdminGithubPage />} />
         </Route>
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>
   );
@@ -225,6 +294,7 @@ function AppRoutes({ theme, accent, onToggleTheme, onChangeTheme, onChangeAccent
 function App() {
   const [theme, setTheme] = useState(getInitialTheme);
   const [accent, setAccent] = useState(getInitialAccent);
+  const [decor, setDecor] = useState(getInitialDecor);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -235,6 +305,12 @@ function App() {
     document.documentElement.dataset.accent = accent;
     window.localStorage.setItem(ACCENT_STORAGE_KEY, accent);
   }, [accent]);
+
+  // 꾸미기 테마는 이 브라우저에만 저장한다
+  useEffect(() => {
+    document.documentElement.dataset.decor = decor;
+    window.localStorage.setItem(DECOR_STORAGE_KEY, decor);
+  }, [decor]);
 
   // 서버 테마를 불러오는 동안 사용자가 테마를 바꿨는지 기억한다
   const userChangedThemeRef = useRef(false);
@@ -278,6 +354,8 @@ function App() {
       <AppRoutes
         theme={theme}
         accent={accent}
+        decor={decor}
+        onChangeDecor={setDecor}
         onToggleTheme={toggleTheme}
         onChangeTheme={changeTheme}
         onChangeAccent={changeAccent}

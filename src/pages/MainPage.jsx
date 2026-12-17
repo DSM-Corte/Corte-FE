@@ -1,3 +1,4 @@
+import DecorBanner from "../components/decor/DecorBanner";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { getBoardPostList } from "../api/BoardApi";
@@ -16,7 +17,7 @@ function getPostPreview(markdown) {
   return String(markdown ?? "").replace(/\s+/g, " ").trim().slice(0, 72);
 }
 
-function MainPage() {
+function MainPage({ decor = "none" }) {
   // 영역마다 { loading } → { items } 또는 { error }
   const [problemState, setProblemState] = useState({ loading: true });
   const [postState, setPostState] = useState({ loading: true });
@@ -52,9 +53,10 @@ function MainPage() {
 
   return (
     <main className="main-page">
+      <DecorBanner decor={decor} />
       <section className="main-hero">
         <div className="main-hero__content">
-          <p className="main-hero__eyebrow">COTRE Platform</p>
+          <p className="main-hero__eyebrow">CORTE Platform</p>
           <h1>문제를 풀고, 기록하고, 다시 개선하세요.</h1>
           <p>
             문제 풀이, 제출 기록, 코드 리뷰, 커뮤니티 게시글을 한 흐름 안에서
@@ -136,7 +138,7 @@ function MainPage() {
               <p>Notice</p>
               <h2>공지</h2>
             </div>
-            <Link to="/community">더 보기</Link>
+            <Link to="/community?type=notice">더 보기</Link>
           </div>
 
           <div className="main-post-list">
@@ -148,7 +150,12 @@ function MainPage() {
               <p className="main-empty">등록된 공지가 없습니다.</p>
             ) : (
               notices.map((post) => (
-                <Link to={`/community/posts/${post.id}`} className="main-post" key={post.id}>
+                <Link
+                  to={`/community/posts/${post.id}`}
+                  state={{ listUrl: "/community?type=notice" }}
+                  className="main-post"
+                  key={post.id}
+                >
                   <strong>{post.title}</strong>
                   <span>{formatDate(post.createdAt)}</span>
                 </Link>

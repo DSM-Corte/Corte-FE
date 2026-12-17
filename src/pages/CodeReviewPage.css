@@ -18,6 +18,103 @@
   font-weight: var(--font-weight-bold);
 }
 
+.code-review-state__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+}
+
+/* 목록을 불러오지 못했을 때. 빈 목록과 구분되게 오류 색과 다시 시도 버튼을 둔다 */
+.code-review-error {
+  min-height: 220px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-sm);
+  border: 1px solid color-mix(in srgb, var(--color-error) 35%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-error) 6%, var(--color-canvas));
+  text-align: center;
+}
+
+.code-review-error p {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 리뷰를 요청할 제출이 없을 때 보여주는 안내 카드 */
+.code-review-empty-card {
+  max-width: 560px;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg);
+  border: 1px solid var(--color-divider-soft);
+  border-radius: var(--radius-lg);
+  background: var(--color-canvas);
+  text-align: center;
+}
+
+.code-review-empty-card h1 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--font-size-tagline);
+  font-weight: var(--font-weight-bold);
+}
+
+.code-review-empty-card p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-caption);
+  line-height: 1.6;
+}
+
+.code-review-empty-card p[role="alert"] {
+  color: var(--color-error);
+}
+
+.code-review-empty-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+.code-review-empty-card__actions a {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-divider-soft);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-pearl);
+  color: var(--color-ink);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+.code-review-empty-card__actions .code-review-empty-card__primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.code-review-empty-card__actions a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+:root[data-theme="dark"] .code-review-empty-card,
+:root[data-theme="dark"] .code-review-error {
+  border-color: var(--color-divider-soft);
+  background: var(--color-surface-pearl);
+}
+
 .code-review-hero,
 .code-review-shell,
 .code-review-create-shell,
@@ -79,6 +176,11 @@
 .code-review-shell,
 .code-review-create-shell {
   padding-bottom: var(--space-section);
+}
+
+/* 안내 카드만 보여줄 때는 위쪽 여백을 안쪽 여백으로 줘서 헤더 아래에 흰 띠가 생기지 않게 한다 */
+.code-review-create-shell--empty {
+  padding-top: var(--space-section);
 }
 
 .code-review-list-head,
@@ -150,22 +252,8 @@
   background: var(--color-canvas);
 }
 
-.code-review-filter-panel button {
+.code-review-filter-panel .button {
   flex-shrink: 0;
-  padding: var(--space-xxs) var(--space-xs);
-  border: 1px solid var(--color-divider-soft);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-pearl);
-  color: var(--color-body);
-  font-size: var(--font-size-caption);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.code-review-filter-panel button[type="submit"] {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
 }
 
 .code-review-related-problem-field {
@@ -2496,14 +2584,6 @@
   }
 }
 
-.code-review-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 20px;
-}
-
 .review-line-comment__suggestion {
   margin: 8px 0;
   padding: 10px 12px;
@@ -2619,13 +2699,13 @@ main.review-diff-page.review-diff-page .review-diff-header__back:hover {
 main.review-diff-page.review-diff-page .review-diff-header p {
   margin-bottom: 2px;
   color: var(--rv-muted);
-  font-size: 13px;
+  font-size: var(--font-size-caption);
   font-weight: 600;
 }
 
 main.review-diff-page.review-diff-page .review-diff-header h1 {
   color: var(--rv-text);
-  font-size: 20px;
+  font-size: var(--font-size-tagline);
   font-weight: 800;
   letter-spacing: -0.01em;
 }
@@ -2636,7 +2716,7 @@ main.review-diff-page.review-diff-page .review-status-pill {
   border: 1px solid var(--rv-ok-line);
   background: var(--rv-ok-bg);
   color: var(--rv-ok-text);
-  font-size: 13px;
+  font-size: var(--font-size-caption);
 }
 
 main.review-diff-page.review-diff-page .review-status-pill--closed {
@@ -2677,7 +2757,7 @@ main.review-diff-page.review-diff-page .review-diff-file__bar {
 
 main.review-diff-page.review-diff-page .review-diff-file__path strong {
   color: var(--rv-text);
-  font-size: 14px;
+  font-size: var(--font-size-caption);
 }
 
 main.review-diff-page.review-diff-page .review-diff-file__meta span {
@@ -2686,7 +2766,7 @@ main.review-diff-page.review-diff-page .review-diff-file__meta span {
   border-radius: 999px;
   background: var(--rv-surface);
   color: var(--rv-muted);
-  font-size: 12px;
+  font-size: var(--font-size-fine);
 }
 
 main.review-diff-page.review-diff-page .review-diff-code {
@@ -2747,7 +2827,7 @@ main.review-diff-page.review-diff-page .review-line-comment-thread {
 
 main.review-diff-page.review-diff-page .review-line-comment-thread > strong {
   color: var(--rv-muted);
-  font-size: 12px;
+  font-size: var(--font-size-fine);
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -2765,7 +2845,7 @@ main.review-diff-page.review-diff-page .review-diff-line-block .review-line-comm
 
 main.review-diff-page.review-diff-page .review-line-comment strong {
   color: var(--rv-text);
-  font-size: 14px;
+  font-size: var(--font-size-caption);
 }
 
 /* 리뷰 화면은 테마와 관계없이 어두워서 본문 글자색을 화면 변수로 고정한다 */
@@ -2783,7 +2863,7 @@ main.review-diff-page.review-diff-page .review-line-comment__header > span {
 main.review-diff-page.review-diff-page .review-line-comment__body {
   margin-top: 8px;
   color: var(--rv-text);
-  font-size: 14px;
+  font-size: var(--font-size-caption);
   line-height: 1.6;
 }
 
@@ -2795,7 +2875,7 @@ main.review-diff-page.review-diff-page .review-line-comment__reply button {
   border-radius: 999px;
   background: transparent;
   color: var(--rv-muted);
-  font-size: 12px;
+  font-size: var(--font-size-fine);
   font-weight: 600;
   cursor: pointer;
 }
@@ -2821,11 +2901,11 @@ main.review-diff-page.review-diff-page .review-line-comment__reply {
   margin: 10px 0 0;
   padding: 8px 0 0 14px;
   border-left: 2px solid var(--rv-border);
-  font-size: 13.5px;
+  font-size: var(--font-size-caption);
 }
 
 main.review-diff-page.review-diff-page .review-line-comment__reply strong {
-  font-size: 13px;
+  font-size: var(--font-size-caption);
 }
 
 main.review-diff-page.review-diff-page .review-line-comment > button {
@@ -2863,7 +2943,7 @@ main.review-diff-page.review-diff-page textarea {
   background: var(--rv-bg);
   color: var(--rv-text);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--font-size-caption);
   resize: vertical;
 }
 
@@ -2905,7 +2985,7 @@ main.review-diff-page.review-diff-page .review-section-heading {
 main.review-diff-page.review-diff-page .review-suggestion-section--full .review-section-heading p {
   margin: 0 0 2px;
   color: var(--rv-accent);
-  font-size: 12px;
+  font-size: var(--font-size-fine);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -2914,7 +2994,7 @@ main.review-diff-page.review-diff-page .review-suggestion-section--full .review-
 main.review-diff-page.review-diff-page .review-suggestion-section--full .review-section-heading h2 {
   margin: 0;
   color: var(--rv-text);
-  font-size: 20px;
+  font-size: var(--font-size-tagline);
   font-weight: 800;
 }
 
@@ -2957,7 +3037,7 @@ main.review-diff-page.review-diff-page .code-review-message {
   border-radius: 10px;
   background: rgba(251, 191, 36, 0.08);
   color: var(--rv-warn-text);
-  font-size: 13.5px;
+  font-size: var(--font-size-caption);
 }
 
 @media (max-width: 720px) {
@@ -2973,7 +3053,7 @@ main.review-diff-page.review-diff-page .review-line-comment .markdown-preview {
   height: auto;
   padding: 0;
   color: inherit;
-  font-size: 13.5px;
+  font-size: var(--font-size-caption);
   line-height: 1.6;
 }
 
@@ -3022,3 +3102,66 @@ main.review-diff-page.review-diff-page .review-line-comment form textarea {
 }
 .review-reactions button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .review-reactions button:disabled { opacity: 0.6; cursor: default; }
+
+/* 리뷰 상세 알림. 어느 위치에서 작업해도 보이도록 화면 위쪽에 고정한다 */
+.review-notice {
+  position: fixed;
+  z-index: 60;
+  top: calc(var(--global-nav-height) + var(--space-sm));
+  left: 50%;
+  width: min(100% - 48px, 560px);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-divider-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  color: var(--color-ink);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  transform: translateX(-50%);
+}
+
+.review-notice span {
+  flex: 1;
+}
+
+.review-notice--error {
+  border-color: color-mix(in srgb, var(--color-error) 45%, transparent);
+  color: var(--color-error);
+}
+
+.review-notice button {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  font-size: var(--font-size-body);
+  cursor: pointer;
+}
+
+.review-notice button:hover {
+  background: rgba(127, 127, 127, 0.14);
+}
+
+.review-notice button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+:root[data-theme="dark"] .review-notice {
+  border-color: #263146;
+  background: #121826;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  color: #e6edf3;
+}
+
+:root[data-theme="dark"] .review-notice--error {
+  border-color: rgba(248, 113, 113, 0.5);
+  color: var(--color-error);
+}

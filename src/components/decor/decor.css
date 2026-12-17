@@ -1,0 +1,123 @@
+/* 모든 꾸미기 테마가 같이 쓰는 스타일 */
+
+/* 화면 전체 효과. 헤더(100)보다 아래, 본문보다 위에 그리고 클릭은 통과시킨다 */
+.decor-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.decor-menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.decor-menu__button {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.decor-menu__button:hover {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.decor-menu__button.is-on {
+  color: #facc15;
+}
+
+.decor-menu__panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: -8px;
+  z-index: 300;
+  width: 300px;
+  padding: var(--space-xs);
+  border: 1px solid var(--color-divider-soft);
+  border-radius: var(--radius-lg);
+  background: var(--color-canvas);
+  color: var(--color-body);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+}
+
+.decor-menu__title {
+  margin: var(--space-xs) var(--space-sm);
+  color: var(--color-muted);
+  font-size: var(--font-size-fine);
+  font-weight: var(--font-weight-bold);
+}
+
+.decor-menu__option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.decor-menu__option:hover,
+.decor-menu__option:focus-visible {
+  background: var(--color-canvas-parchment);
+  outline: none;
+}
+
+.decor-menu__option.is-selected {
+  border-color: var(--color-primary);
+}
+
+.decor-menu__swatch {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.decor-menu__text {
+  display: grid;
+  gap: 2px;
+}
+
+.decor-menu__text strong {
+  font-size: var(--font-size-caption);
+}
+
+.decor-menu__text small {
+  color: var(--color-muted);
+  font-size: var(--font-size-fine);
+}
+
+:root[data-theme="dark"] .decor-menu__panel {
+  border-color: var(--dark-border);
+  background: var(--dark-surface-elevated);
+  color: var(--dark-text-soft);
+}
+
+:root[data-theme="dark"] .decor-menu__option:hover,
+:root[data-theme="dark"] .decor-menu__option:focus-visible {
+  background: var(--dark-surface-soft);
+}
+
+:root[data-theme="dark"] .decor-menu__text small {
+  color: var(--dark-muted);
+}
+
+/* 배너의 위쪽 여백이 메인 영역 밖으로 빠져 헤더 아래에 흰 띠가 생기지 않게 한다 */
+:root:not([data-decor="none"]) .main-page {
+  display: flow-root;
+}
