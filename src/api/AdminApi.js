@@ -96,3 +96,13 @@ export function getMyGithub() {
 export function saveMyGithub(link) {
   return request("/api/users/me/github", { method: "PUT", body: link });
 }
+
+// 회원 권한
+
+export function listUsers(page = 0, size = 20) {
+  return request(`/api/admin/users?page=${page}&size=${size}`);
+}
+
+export function changeUserRole(id, role) {
+  return request(`/api/admin/users/${id}`, { method: "PATCH", body: { role } });
+}

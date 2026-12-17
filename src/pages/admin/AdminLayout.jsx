@@ -6,6 +6,7 @@ const adminMenus = [
   { to: "/admin/problems", label: "문제" },
   { to: "/admin/workbooks", label: "문제집" },
   { to: "/admin/github", label: "GitHub 연동" },
+  { to: "/admin/users", label: "회원" },
 ];
 
 // 관리자만 children을 보여준다. 비로그인은 로그인 화면으로, 일반 회원은 403 안내를 보여준다
@@ -48,7 +49,7 @@ function AdminLayout() {
         <header className="admin__head">
           <p className="admin__eyebrow">Admin</p>
           <h1>관리자</h1>
-          <p className="admin__description">문제, 문제집, GitHub 연동을 관리합니다.</p>
+          <p className="admin__description">문제, 문제집, GitHub 연동, 회원 권한을 관리합니다.</p>
           <nav className="admin__menu" aria-label="관리자 메뉴">
             {adminMenus.map((menu) => (
               <NavLink

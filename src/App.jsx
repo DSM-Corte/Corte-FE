@@ -31,6 +31,7 @@ const UserProfilePage = lazy(() => import("./pages/UserProfilePage"));
 const AdminGithubPage = lazy(() => import("./pages/admin/AdminGithubPage"));
 const AdminProblemEditPage = lazy(() => import("./pages/admin/AdminProblemEditPage"));
 const AdminProblemListPage = lazy(() => import("./pages/admin/AdminProblemListPage"));
+const AdminUserListPage = lazy(() => import("./pages/admin/AdminUserListPage"));
 const AdminWorkbookDetailPage = lazy(() => import("./pages/admin/AdminWorkbookDetailPage"));
 const AdminWorkbookListPage = lazy(() => import("./pages/admin/AdminWorkbookListPage"));
 
@@ -197,6 +198,7 @@ function AppRoutes({ theme, accent, decor, onChangeDecor, onToggleTheme, onChang
             <Route path="workbooks" element={<AdminWorkbookListPage />} />
             <Route path="workbooks/:id" element={<AdminWorkbookDetailPage />} />
             <Route path="github" element={<AdminGithubPage />} />
+            <Route path="users" element={<AdminUserListPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
