@@ -7,8 +7,6 @@ function ProblemTable({ problems }) {
         <span role="columnheader">#</span>
         <span role="columnheader">제목</span>
         <span role="columnheader">태그</span>
-        <span role="columnheader">푼 사람 수</span>
-        <span role="columnheader">평균 시도</span>
         <span role="columnheader">해결</span>
       </div>
 
@@ -29,8 +27,6 @@ function ProblemTable({ problems }) {
           <span className="problem-tags" role="cell">
             {problem.tags.slice(0, 2).join(", ")}
           </span>
-          <span role="cell">{problem.solvedCount?.toLocaleString() ?? "—"}</span>
-          <span role="cell">{problem.averageTries?.toFixed(2) ?? "—"}</span>
           <span className="problem-status" role="cell">
             {problem.solved && (
               <span className="problem-status__check" aria-label="해결 완료">

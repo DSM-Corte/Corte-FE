@@ -69,7 +69,7 @@ function ProblemSetsPage() {
           isCustom: false,
           problems: problems.filter(definition.filter),
         })),
-      ].map((problemSet) => ({
+      ].filter((problemSet) => problemSet.isCustom || problemSet.problems.length > 0).map((problemSet) => ({
         ...problemSet,
         solvedCount: problemSet.problems.filter((problem) => problem.solved).length,
         progress: getProgress(problemSet.problems),

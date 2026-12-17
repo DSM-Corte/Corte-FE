@@ -2,7 +2,7 @@ import { ApiError, request } from "./apiClient";
 
 export const DEFAULT_LEADERBOARD_PAGE_SIZE = 20;
 export const LEADERBOARD_PAGE_SIZE_OPTIONS = [10, 20, 50];
-export const LEADERBOARD_SOLVED_RANGE = { min: 0, max: 320, step: 5 };
+export const LEADERBOARD_SOLVED_RANGE = { min: 0, max: 30, step: 1 };
 
 // 회원 티어 순서는 백엔드 GET /api/users/me/tier와 같다.
 const memberTierGroups = ["Bronze", "Silver", "Gold", "Platinum", "Diamond"];
