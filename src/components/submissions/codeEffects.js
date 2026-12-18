@@ -57,6 +57,15 @@ const typedField = StateField.define({
       });
     }
 
+    // 커서를 옮기거나 클릭해서 밟은 단어도 방금 쓴 글자처럼 다룬다. 눈이 쓸려 나가고 2초 뒤 다시 쌓인다
+    if (!transaction.docChanged && transaction.isUserEvent("select")) {
+      const word = transaction.state.wordAt(transaction.newSelection.main.head);
+
+      if (word) {
+        next = [...next.slice(-200), { from: word.from, to: word.to, at: Date.now() }];
+      }
+    }
+
     if (transaction.effects.some((effect) => effect.is(tickEffect))) {
       const now = Date.now();
       next = next.filter((range) => now - range.at < KEEP_MS);
@@ -208,18 +217,20 @@ function createBurstPlugin(decor) {
       }
 
       update(update) {
-        const typed = update.transactions.some((transaction) => transaction.isUserEvent("input"));
+        const typed = update.docChanged && update.transactions.some((transaction) => transaction.isUserEvent("input"));
+        const stepped = !update.docChanged && update.transactions.some((transaction) => transaction.isUserEvent("select"));
 
-        if (!typed || !update.docChanged || reduceMotion) {
+        if ((!typed && !stepped) || reduceMotion) {
           return;
         }
 
         // 화면 크기를 읽는 일은 업데이트가 끝난 다음 프레임에 한다
+        // 커서만 옮길 때는 입자를 적게 낸다
         window.cancelAnimationFrame(this.frameId);
-        this.frameId = window.requestAnimationFrame(() => this.emit());
+        this.frameId = window.requestAnimationFrame(() => this.emit(stepped ? 0.4 : 1));
       }
 
-      emit() {
+      emit(strength) {
         const { view, layer } = this;
         const shell = layer.parentElement;
         const coords = view.coordsAtPos(view.state.selection.main.head);
@@ -242,7 +253,7 @@ function createBurstPlugin(decor) {
         ring.addEventListener("animationend", () => ring.remove(), { once: true });
         layer.appendChild(ring);
 
-        const count = Math.round(randomBetween(burst.count));
+        const count = Math.max(2, Math.round(randomBetween(burst.count) * strength));
 
         for (let index = 0; index < count; index += 1) {
           const particle = document.createElement("span");
