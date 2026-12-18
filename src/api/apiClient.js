@@ -8,6 +8,9 @@ export class ApiError extends Error {
   }
 }
 
+// 배포에서는 백엔드 주소를 빌드할 때 넣는다. 비어 있으면 같은 출처로 요청한다(개발 서버가 프록시한다)
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
+
 const TOKEN_ERROR_CODES = ["A001", "A002", "A003"];
 
 async function readBody(response) {
@@ -39,7 +42,7 @@ export async function request(path, { method = "GET", body, headers = {} } = {})
   let response;
 
   try {
-    response = await fetch(path, {
+    response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers: requestHeaders,
       body: body === undefined ? undefined : JSON.stringify(body),
