@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
 import { getWorkbookCatalogWithProgress } from "../api/ProblemSetApi";
 import {
   DEFAULT_PROBLEM_PAGE_SIZE,
@@ -36,7 +35,6 @@ function createInitialFilters(searchParams) {
     nextFilters.tierMaxIndex = String(max);
   }
   nextFilters.keyword = searchParams.get("keyword") ?? "";
-  nextFilters.problemSetId = searchParams.get("set") ?? "";
   nextFilters.selectedTags = getTagsFromSearchParams(searchParams);
 
   return nextFilters;
@@ -65,8 +63,8 @@ function createEmptyPagination() {
   };
 }
 
-function useProblemList() {
-  const [searchParams] = useSearchParams();
+function useProblemList(searchParams) {
+  const problemSetId = searchParams.get("set") ?? "";
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [problems, setProblems] = useState([]);
@@ -99,6 +97,7 @@ function useProblemList() {
       try {
         const data = await getProblemList({
           ...filters,
+          problemSetId,
           serverCatalog: catalog,
           sortKey,
           sortDirection,
@@ -120,7 +119,7 @@ function useProblemList() {
 
     fetchProblems();
     return () => { ignore = true; };
-  }, [catalog, filters, sortKey, sortDirection, randomSortSeed, currentPage, pageSize]);
+  }, [catalog, filters, problemSetId, sortKey, sortDirection, randomSortSeed, currentPage, pageSize]);
 
   function updateFilter(key, value) {
     setCurrentPage(1);

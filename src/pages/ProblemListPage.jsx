@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import Button from "../components/common/Button";
 import CollapsedProblemFilter from "../components/problems/CollapsedProblemFilter";
 import ProblemFilters from "../components/problems/ProblemFilters";
@@ -9,7 +10,7 @@ import ProblemTable from "../components/problems/ProblemTable";
 import useProblemList from "../hooks/useProblemList";
 import "./ProblemListPage.css";
 
-function ProblemListContent({ onRetry }) {
+function ProblemListContent({ onRetry, searchParams }) {
   const {
     error,
     loading,
@@ -27,7 +28,7 @@ function ProblemListContent({ onRetry }) {
     updateFilter,
     updatePageSize,
     updateSort,
-  } = useProblemList();
+  } = useProblemList(searchParams);
   // 좁은 화면에서는 목록이 먼저 보이게 필터를 접어서 시작한다
   const [isFilterOpen, setIsFilterOpen] = useState(() => window.innerWidth > 1100);
 
@@ -96,11 +97,13 @@ function ProblemListContent({ onRetry }) {
 
 // 다시 시도하면 목록 화면을 새로 그려 문제 목록을 처음부터 다시 불러온다
 function ProblemListPage() {
+  const [searchParams] = useSearchParams();
   const [retryCount, setRetryCount] = useState(0);
 
   return (
     <ProblemListContent
-      key={retryCount}
+      key={`${searchParams}:${retryCount}`}
+      searchParams={searchParams}
       onRetry={() => setRetryCount((count) => count + 1)}
     />
   );
