@@ -42,7 +42,7 @@ function getJobOutput(job) {
   return job.message || job.stderr || getVerdictLabel(job.verdict);
 }
 
-function ProblemSubmitPage() {
+function ProblemSubmitPage({ decor = "none" }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -430,6 +430,7 @@ function ProblemSubmitPage() {
 
       <section className="submit-workspace">
         <CodeEditorPanel
+          decor={decor}
           code={code}
           language={language}
           languageOptions={judgeLanguageOptions}

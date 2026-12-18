@@ -177,7 +177,7 @@ function AppRoutes({ theme, accent, decor, onChangeDecor, onToggleTheme, onChang
             path="/problems/:id/submit"
             element={
               <ProtectedRoute message="제출하려면 먼저 로그인해주세요.">
-                <ProblemSubmitPage />
+                <ProblemSubmitPage decor={decor} />
               </ProtectedRoute>
             }
           />

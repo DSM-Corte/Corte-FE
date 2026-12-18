@@ -1,0 +1,206 @@
+/* 코드 입력 효과. 에디터는 항상 어두운 배경이라 라이트·다크 구분 없이 같은 색을 쓴다 */
+
+.code-editor-shell {
+  position: relative;
+}
+
+/* ===== 겨울 크리스마스: 에디터가 눈밭이다. 코드를 치면 발자국처럼 눈이 파이며 글자가 드러난다 ===== */
+.code-editor-shell[data-fx="winter"] .code-editor .cm-editor {
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.95) 0 2px, transparent 3px) 0 0 / 120px 90px,
+    radial-gradient(circle at 70% 64%, rgba(255, 255, 255, 0.9) 0 1.5px, transparent 2.5px) 0 0 / 80px 70px,
+    linear-gradient(180deg, #f4f8fd, #dbe7f4);
+}
+
+.code-editor-shell[data-fx="winter"] .code-editor .cm-gutters {
+  border-right-color: rgba(100, 130, 170, 0.25);
+  background: rgba(214, 228, 244, 0.9);
+  color: #7c93b0;
+}
+
+.code-editor-shell[data-fx="winter"] .code-editor .cm-activeLine,
+.code-editor-shell[data-fx="winter"] .code-editor .cm-activeLineGutter {
+  background-color: rgba(125, 175, 230, 0.16);
+}
+
+.code-editor-shell[data-fx="winter"] .code-editor .cm-cursor {
+  border-left: 2px solid #0284c7;
+}
+
+.code-editor-shell[data-fx="winter"] .code-editor .cm-selectionBackground,
+.code-editor-shell[data-fx="winter"] .code-editor .cm-focused .cm-selectionBackground {
+  background: rgba(14, 165, 233, 0.28);
+}
+
+/* 에디터 글자 색은 어두운 배경용이라, 눈밭 위에서는 밝기를 뒤집어 진한 색으로 만든다 */
+/* 눈에 덮인 코드: 눈 아래에 희미하게 비친다 */
+.cm-fx-snow {
+  opacity: 0.2;
+  filter: invert(0.9) hue-rotate(180deg);
+}
+
+/* 밟은 글자: 눈을 눌러 새긴 것처럼 진한 색에 아래쪽이 하얗게 빛난다 */
+.cm-fx-trod {
+  filter: invert(0.9) hue-rotate(180deg) brightness(0.85);
+  text-shadow:
+    0 1px 0 #000,
+    0 -1px 1px rgba(255, 255, 255, 0.5);
+  animation: fx-trod-emerge 0.7s ease-out;
+}
+
+@keyframes fx-trod-emerge {
+  from {
+    opacity: 0.2;
+    filter: invert(0.9) hue-rotate(180deg) brightness(0.85) blur(4px);
+  }
+}
+
+/* ===== 별빛 재즈: 방금 친 글자가 노란 불빛으로 번쩍인다 ===== */
+.cm-fx-jazz {
+  animation: fx-jazz-flash 1.4s ease-out forwards;
+}
+
+@keyframes fx-jazz-flash {
+  from {
+    filter: brightness(2.2) saturate(1.5);
+    text-shadow:
+      0 0 10px #facc15,
+      0 0 22px #a855f7;
+  }
+
+  to {
+    filter: brightness(1);
+    text-shadow: 0 0 0 transparent;
+  }
+}
+
+.code-editor-shell[data-fx="jazz"] .cm-cursor {
+  border-left-color: #facc15;
+}
+
+/* ===== 사라지는 밤: 방금 쓴 글자가 일기장 잉크처럼 번졌다 마른다 ===== */
+.cm-fx-night {
+  animation: fx-night-ink 2.4s ease-out forwards;
+}
+
+@keyframes fx-night-ink {
+  from {
+    filter: brightness(2) blur(0.8px);
+    text-shadow:
+      0 0 12px #f0abfc,
+      0 0 24px #818cf8;
+  }
+
+  to {
+    filter: brightness(1) blur(0);
+    text-shadow: 0 0 0 transparent;
+  }
+}
+
+.code-editor-shell[data-fx="night"] .cm-cursor {
+  border-left-color: #f0abfc;
+}
+
+/* ===== 지워지는 기억: 오래된 코드가 흐릿해진다. 커서가 있는 줄은 또렷하게 ===== */
+.cm-fx-memory-1 {
+  --memory-opacity: 0.75;
+}
+
+.cm-fx-memory-2 {
+  --memory-opacity: 0.55;
+}
+
+.cm-fx-memory {
+  opacity: var(--memory-opacity);
+  animation: fx-memory-fade 1.6s ease-out;
+}
+
+@keyframes fx-memory-fade {
+  from {
+    opacity: 1;
+  }
+}
+
+.cm-activeLine .cm-fx-memory {
+  opacity: 1;
+  animation: none;
+}
+
+.code-editor-shell[data-fx="memory"] .cm-cursor {
+  border-left-color: #fb923c;
+}
+
+/* ===== 코드를 칠 때 커서에서 튀어나오는 입자 ===== */
+.cm-fx-burst-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.cm-fx-burst {
+  position: absolute;
+  line-height: 1;
+  text-shadow:
+    0 0 6px var(--glow),
+    0 0 14px var(--glow);
+  animation: fx-burst 1.1s cubic-bezier(0.22, 0.7, 0.4, 1) forwards;
+}
+
+@keyframes fx-burst {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(0.3);
+  }
+
+  35% {
+    opacity: 1;
+    transform: translate(var(--mx), var(--my)) rotate(calc(var(--spin) * 0.5)) scale(1.3);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(0.8);
+  }
+}
+
+/* 칠 때마다 커서에서 퍼지는 충격 링 */
+.cm-fx-ring {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border: 2px solid var(--ring-color);
+  border-radius: 50%;
+  box-shadow:
+    0 0 14px var(--ring-color),
+    inset 0 0 12px var(--ring-color);
+  animation: fx-ring 0.6s ease-out forwards;
+}
+
+@keyframes fx-ring {
+  from {
+    opacity: 0.95;
+    transform: scale(0.15);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-fx-burst-layer {
+    display: none;
+  }
+
+  .cm-fx-snow,
+  .cm-fx-trod,
+  .cm-fx-jazz,
+  .cm-fx-night,
+  .cm-fx-memory {
+    animation: none;
+  }
+}
