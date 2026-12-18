@@ -49,15 +49,20 @@ export async function getWorkbookCatalogWithProgress() {
 
     let page = 0;
     let totalPages;
-    do {
-      const result = await getMySubmissions({ page, size: 100 });
-      for (const { problemId, verdict } of result.content) {
-        const id = Number(problemId);
-        progress.set(id, verdict === "ACCEPTED" || progress.get(id) === true);
-      }
-      totalPages = result.totalPages;
-      page += 1;
-    } while (page < totalPages);
+    try {
+      do {
+        const result = await getMySubmissions({ page, size: 100 });
+        for (const { problemId, verdict } of result.content) {
+          const id = Number(problemId);
+          progress.set(id, verdict === "ACCEPTED" || progress.get(id) === true);
+        }
+        totalPages = result.totalPages;
+        page += 1;
+      } while (page < totalPages);
+    } catch (error) {
+      // 토큰이 거부돼 세션이 지워졌다면 풀이 상태 없이 문제 목록만 보여준다
+      if (error.status !== 401) throw error;
+    }
   }
 
   const [problems] = await Promise.all([getWorkbookProblemCatalog(), loadProgress()]);

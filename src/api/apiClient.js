@@ -60,6 +60,11 @@ export async function request(path, { method = "GET", body, headers = {} } = {})
   // 만료·위조 토큰(A001~A003)만 세션을 지운다. 로그인 실패(U002) 같은 401은 세션과 무관하다
   if (response.status === 401 && token && TOKEN_ERROR_CODES.includes(data?.code)) {
     clearAuthSession();
+
+    // 서버는 공개 API에도 무효 토큰이면 401을 준다. 세션을 지웠으니 토큰 없이 한 번 더 조회한다
+    if (method === "GET") {
+      return request(path, { method, headers });
+    }
   }
 
   throw new ApiError(
