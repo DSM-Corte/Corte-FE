@@ -16,7 +16,9 @@ const tickEffect = StateEffect.define();
 // 단어 나이(ms)를 받아 붙일 클래스를 돌려준다. 없으면 null
 // 같은 단어는 항상 같은 모양이 되도록 단어 글자로 만든 숫자(shape)를 함께 받는다
 const CLASS_BY_DECOR = {
-  winter: (age, shape) => (age >= SNOW_AFTER_MS ? `cm-fx-snow cm-fx-snow-${shape % 3}` : null),
+  // 쓴 지 2초가 안 된 글자는 눈을 밟아 드러난 글자, 2초가 지나면 다시 눈이 덮인다
+  winter: (age, shape) =>
+    age >= SNOW_AFTER_MS ? `cm-fx-snow cm-fx-snow-${shape % 3}` : "cm-fx-trod",
   jazz: (age) => (age < 1500 ? "cm-fx-jazz" : null),
   night: (age) => (age < 2500 ? "cm-fx-night" : null),
   memory: (age) => {
@@ -135,15 +137,60 @@ function createPlugin(classFor) {
   );
 }
 
-// 글자를 칠 때마다 커서에서 튀어나오는 입자. rise가 음수면 위로, 양수면 아래로 흐른다
+// 글자를 칠 때마다 커서에서 터지는 입자와 충격 링
+// count는 입자 수 범위, size는 글자 크기 범위(px), fall이 true면 위로 튀었다가 떨어진다
 const BURST_BY_DECOR = {
-  winter: { glyphs: ["❄", "❅", "❆"], color: "#e0f2fe", rise: 34 },
-  jazz: { glyphs: ["♪", "♫", "★"], color: "#facc15", rise: -34 },
-  night: { glyphs: ["✦", "✧", "·"], color: "#f0abfc", rise: -26 },
-  memory: { glyphs: ["✿", "❀", "•"], color: "#fb923c", rise: 28 },
+  winter: {
+    glyphs: ["❄", "❅", "❆", "●", "•"],
+    color: "#f1f5f9",
+    glow: "#7dd3fc",
+    ring: "rgba(186, 230, 253, 0.95)",
+    count: [6, 10],
+    size: [8, 20],
+    spread: 56,
+    rise: 38,
+    fall: true,
+  },
+  jazz: {
+    glyphs: ["♪", "♫", "★", "✦"],
+    color: "#facc15",
+    glow: "#a855f7",
+    ring: "rgba(250, 204, 21, 0.9)",
+    count: [4, 7],
+    size: [12, 24],
+    spread: 50,
+    rise: -54,
+    fall: false,
+  },
+  night: {
+    glyphs: ["✦", "✧", "✺", "·"],
+    color: "#f0abfc",
+    glow: "#818cf8",
+    ring: "rgba(240, 171, 252, 0.9)",
+    count: [4, 7],
+    size: [10, 22],
+    spread: 46,
+    rise: -48,
+    fall: false,
+  },
+  memory: {
+    glyphs: ["✿", "❀", "❁", "•"],
+    color: "#fb923c",
+    glow: "#fdba74",
+    ring: "rgba(251, 146, 60, 0.85)",
+    count: [4, 7],
+    size: [10, 22],
+    spread: 52,
+    rise: 46,
+    fall: true,
+  },
 };
 
-const MAX_LIVE_PARTICLES = 30;
+const MAX_LIVE_PARTICLES = 70;
+
+function randomBetween([min, max]) {
+  return min + Math.random() * (max - min);
+}
 
 function createBurstPlugin(decor) {
   const burst = BURST_BY_DECOR[decor];
@@ -182,19 +229,40 @@ function createBurstPlugin(decor) {
         }
 
         const shellRect = shell.getBoundingClientRect();
-        const count = 1 + Math.floor(Math.random() * 2);
+        const x = coords.left - shellRect.left;
+        const y = coords.top - shellRect.top;
+        const centerY = (coords.top + coords.bottom) / 2 - shellRect.top;
+
+        const ring = document.createElement("span");
+
+        ring.className = "cm-fx-ring";
+        ring.style.left = `${x}px`;
+        ring.style.top = `${centerY}px`;
+        ring.style.setProperty("--ring-color", burst.ring);
+        ring.addEventListener("animationend", () => ring.remove(), { once: true });
+        layer.appendChild(ring);
+
+        const count = Math.round(randomBetween(burst.count));
 
         for (let index = 0; index < count; index += 1) {
           const particle = document.createElement("span");
+          const side = (Math.random() - 0.5) * 2 * burst.spread;
+          const lift = burst.rise * (0.6 + Math.random() * 0.8);
 
           particle.className = "cm-fx-burst";
           particle.textContent = burst.glyphs[Math.floor(Math.random() * burst.glyphs.length)];
-          particle.style.left = `${coords.left - shellRect.left}px`;
-          particle.style.top = `${coords.top - shellRect.top}px`;
+          particle.style.left = `${x}px`;
+          particle.style.top = `${y}px`;
+          particle.style.fontSize = `${randomBetween(burst.size).toFixed(1)}px`;
           particle.style.color = burst.color;
-          particle.style.setProperty("--dx", `${Math.round((Math.random() - 0.5) * 36)}px`);
-          particle.style.setProperty("--dy", `${Math.round(burst.rise * (0.7 + Math.random() * 0.6))}px`);
-          particle.style.setProperty("--spin", `${Math.round((Math.random() - 0.5) * 120)}deg`);
+          particle.style.setProperty("--glow", burst.glow);
+          // 눈가루는 위로 튀었다가 떨어지고, 나머지는 한 방향으로 흐른다
+          particle.style.setProperty("--mx", `${(side * 0.6).toFixed(0)}px`);
+          particle.style.setProperty("--my", `${(burst.fall ? -Math.abs(burst.rise) * (0.5 + Math.random() * 0.7) : lift * 0.55).toFixed(0)}px`);
+          particle.style.setProperty("--dx", `${side.toFixed(0)}px`);
+          particle.style.setProperty("--dy", `${(burst.fall ? Math.abs(lift) * (0.6 + Math.random() * 0.6) : lift).toFixed(0)}px`);
+          particle.style.setProperty("--spin", `${Math.round((Math.random() - 0.5) * 260)}deg`);
+          particle.style.animationDelay = `${Math.round(Math.random() * 60)}ms`;
           particle.addEventListener("animationend", () => particle.remove(), { once: true });
           layer.appendChild(particle);
         }
