@@ -14,11 +14,9 @@ const SNOW_AFTER_MS = 2000;
 const tickEffect = StateEffect.define();
 
 // 단어 나이(ms)를 받아 붙일 클래스를 돌려준다. 없으면 null
-// 같은 단어는 항상 같은 모양이 되도록 단어 글자로 만든 숫자(shape)를 함께 받는다
 const CLASS_BY_DECOR = {
-  // 쓴 지 2초가 안 된 글자는 눈을 밟아 드러난 글자, 2초가 지나면 다시 눈이 덮인다
-  winter: (age, shape) =>
-    age >= SNOW_AFTER_MS ? `cm-fx-snow cm-fx-snow-${shape % 3}` : "cm-fx-trod",
+  // 에디터는 눈밭이다. 쓴 지 2초가 안 된 글자는 발자국처럼 눈이 파여 드러나고, 2초가 지나면 눈이 다시 덮는다
+  winter: (age) => (age >= SNOW_AFTER_MS ? "cm-fx-snow" : "cm-fx-trod"),
   jazz: (age) => (age < 1500 ? "cm-fx-jazz" : null),
   night: (age) => (age < 2500 ? "cm-fx-night" : null),
   memory: (age) => {
@@ -75,16 +73,6 @@ const typedField = StateField.define({
   },
 });
 
-function getShape(word) {
-  let sum = 0;
-
-  for (let index = 0; index < word.length; index += 1) {
-    sum += word.charCodeAt(index);
-  }
-
-  return sum;
-}
-
 function buildDecorations(view, classFor) {
   const ranges = view.state.field(typedField);
   const now = Date.now();
@@ -104,7 +92,7 @@ function buildDecorations(view, classFor) {
         }
       }
 
-      const className = classFor(age, getShape(match[0]));
+      const className = classFor(age);
 
       if (className) {
         marks.push(Decoration.mark({ class: className }).range(from, to));
@@ -151,9 +139,9 @@ function createPlugin(classFor) {
 const BURST_BY_DECOR = {
   winter: {
     glyphs: ["❄", "❅", "❆", "●", "•"],
-    color: "#f1f5f9",
-    glow: "#7dd3fc",
-    ring: "rgba(186, 230, 253, 0.95)",
+    color: "#0ea5e9",
+    glow: "rgba(255, 255, 255, 0.9)",
+    ring: "rgba(14, 165, 233, 0.85)",
     count: [6, 10],
     size: [8, 20],
     spread: 56,
