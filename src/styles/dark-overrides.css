@@ -60,8 +60,6 @@
 
 :root[data-theme="dark"] :where(
   .auth-card,
-  .auth-social.button,
-  .main-hero__panel,
   .main-quick-card,
   .main-section,
   .community-search,
@@ -189,12 +187,6 @@
   color: var(--dark-text-soft);
 }
 
-:root[data-theme="dark"] .main-hero__panel {
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--color-primary) 18%, transparent), rgba(17, 24, 39, 0.94)),
-    var(--dark-surface-elevated);
-}
-
 :root[data-theme="dark"] .community-editor-pane--preview {
   background:
     linear-gradient(180deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.94));
@@ -264,7 +256,6 @@
 :root[data-theme="dark"] :where(
   .auth-card__title,
   .main-hero h1,
-  .main-hero__panel strong,
   .main-quick-card strong,
   .main-section__head h2,
   .main-problem-row strong,
@@ -328,7 +319,6 @@
   .auth-switch,
   .auth-footer,
   .main-hero__content > p:last-of-type,
-  .main-hero__panel p,
   .main-quick-card p,
   .main-section__head p,
   .main-empty,

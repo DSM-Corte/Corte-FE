@@ -2,8 +2,6 @@ import { ApiError, request } from "./apiClient";
 
 export const DEFAULT_LEADERBOARD_PAGE_SIZE = 20;
 export const LEADERBOARD_PAGE_SIZE_OPTIONS = [10, 20, 50];
-export const LEADERBOARD_SOLVED_RANGE = { min: 0, max: 320, step: 5 };
-
 // 회원 티어 순서는 백엔드 GET /api/users/me/tier와 같다.
 const memberTierGroups = ["Bronze", "Silver", "Gold", "Platinum", "Diamond"];
 export const LEADERBOARD_TIER_OPTIONS = [
@@ -28,8 +26,9 @@ export function createDefaultLeaderboardFilters() {
     keyword: "",
     tierMinIndex: "0",
     tierMaxIndex: String(LEADERBOARD_TIER_OPTIONS.length - 1),
-    solvedMin: String(LEADERBOARD_SOLVED_RANGE.min),
-    solvedMax: String(LEADERBOARD_SOLVED_RANGE.max),
+    solvedMin: "0",
+    // 빈 값은 상한 없음이다. 슬라이더의 최대값은 문제 수를 불러온 뒤에 정해진다
+    solvedMax: "",
   };
 }
 
@@ -53,7 +52,6 @@ function buildQuery(options) {
   const minIndex = Number(options.tierMinIndex);
   const maxIndex = Number(options.tierMaxIndex);
   const minSolved = Number(options.solvedMin);
-  const maxSolved = Number(options.solvedMax);
 
   params.set("page", String(options.page - 1));
   params.set("size", String(options.pageSize));
@@ -73,15 +71,19 @@ function buildQuery(options) {
     params.set("maxTier", toServerTier(LEADERBOARD_TIER_OPTIONS[maxIndex]));
   }
 
-  if (minSolved > LEADERBOARD_SOLVED_RANGE.min) {
+  if (minSolved > 0) {
     params.set("minSolved", String(minSolved));
   }
 
-  if (maxSolved < LEADERBOARD_SOLVED_RANGE.max) {
-    params.set("maxSolved", String(maxSolved));
+  if (options.solvedMax !== "") {
+    params.set("maxSolved", String(options.solvedMax));
   }
 
   return params.toString();
+}
+
+export async function getProblemCount() {
+  return (await request("/api/problems?page=0&size=1")).totalElements;
 }
 
 function toEntry(entry) {

@@ -1,20 +1,33 @@
-import {
-  LEADERBOARD_SOLVED_RANGE,
-  LEADERBOARD_TIER_OPTIONS,
-} from "../../api/LeaderboardApi";
+import { useEffect, useState } from "react";
+import { getProblemCount, LEADERBOARD_TIER_OPTIONS } from "../../api/LeaderboardApi";
 import Button from "../common/Button";
 import RangeSlider from "../problems/RangeSlider";
 import TierRangeSlider from "../problems/TierRangeSlider";
 
-const solvedMarkers = [
-  { value: 0, label: "0" },
-  { value: 50, label: "50" },
-  { value: 100, label: "100" },
-  { value: 200, label: "200" },
-  { value: 320, label: "320" },
-];
-
 function LeaderboardFilters({ filters, onCollapse, updateFilter, resetFilters }) {
+  const [problemCount, setProblemCount] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+    getProblemCount().then(
+      (count) => {
+        if (!ignore) setProblemCount(count);
+      },
+      () => {},
+    );
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  function updateSolvedFilter(key, value) {
+    const isNoLimit = key === "solvedMax" && Number(value) >= problemCount;
+    updateFilter(key, isNoLimit ? "" : value);
+  }
+
+  const solvedMarkers = [...new Set([0, Math.round(problemCount / 2), problemCount])]
+    .map((value) => ({ value, label: String(value) }));
+
   return (
     <aside className="problem-filter leaderboard-filter" aria-label="리더보드 필터">
       <div className="problem-filter__top">
@@ -44,19 +57,21 @@ function LeaderboardFilters({ filters, onCollapse, updateFilter, resetFilters })
         />
       </section>
 
+      {problemCount > 0 && (
       <section className="filter-section filter-section--average">
         <h3>정답 문제 수</h3>
         <RangeSlider
           label="정답 문제 수"
           minKey="solvedMin"
           maxKey="solvedMax"
-          filters={filters}
-          range={LEADERBOARD_SOLVED_RANGE}
+          filters={{ ...filters, solvedMax: filters.solvedMax || String(problemCount) }}
+          range={{ min: 0, max: problemCount, step: 1 }}
           unit="문제"
           markers={solvedMarkers}
-          updateFilter={updateFilter}
+          updateFilter={updateSolvedFilter}
         />
       </section>
+      )}
     </aside>
   );
 }

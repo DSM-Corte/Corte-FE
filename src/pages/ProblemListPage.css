@@ -761,8 +761,7 @@
 .problem-table__row {
   display: grid;
   grid-template-columns:
-    150px minmax(220px, 1fr) minmax(150px, 220px)
-    140px 120px 72px;
+    150px minmax(220px, 1fr) minmax(150px, 220px) 72px;
   align-items: center;
   min-height: 58px;
   padding: 0 var(--space-lg);
@@ -804,9 +803,7 @@
 }
 
 .problem-number,
-.problem-title,
-.problem-table__row span:nth-child(4),
-.problem-table__row span:nth-child(5) {
+.problem-title {
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-semibold);
 }
@@ -967,7 +964,7 @@
   }
 
   .problem-table__row {
-    min-width: 980px;
+    min-width: 720px;
   }
 
   .problem-pagination {

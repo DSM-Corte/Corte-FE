@@ -5,6 +5,7 @@ import { getProblem } from "../api/JudgeApi";
 import { toWorkbookProblem } from "../api/ProblemSetApi";
 import ProblemStatement from "../components/problems/ProblemStatement";
 import TierBadge from "../components/problems/TierBadge";
+import "../components/common/Button.css";
 import "./ProblemDetailPage.css";
 
 function ProblemDetailPage() {

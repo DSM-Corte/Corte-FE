@@ -67,6 +67,7 @@ function ProblemSetsPage() {
     maxTier: tierRankOptions[tierMaxIndex],
   });
 
+  const allTiers = Number(tierMinIndex) === 0 && Number(tierMaxIndex) === tierRankOptions.length - 1;
   const problemSets = useMemo(
     () =>
       [
@@ -82,12 +83,12 @@ function ProblemSetsPage() {
           isCustom: false,
           problems: problems.filter(definition.filter),
         })),
-      ].filter((set) => set.problems.length > 0).map((problemSet) => ({
+      ].filter((problemSet) => (allTiers && problemSet.isCustom) || problemSet.problems.length > 0).map((problemSet) => ({
         ...problemSet,
         solvedCount: problemSet.problems.filter((problem) => problem.solved).length,
         progress: getProgress(problemSet.problems),
       })),
-    [customProblemSets, problems],
+    [customProblemSets, problems, allTiers],
   );
 
   return (

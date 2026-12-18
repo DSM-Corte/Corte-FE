@@ -1,3 +1,4 @@
+import "../../pages/CommunityWritePage.css";
 function normalizeSnippetLanguage(language) {
   const normalizedLanguage = String(language ?? "").trim().toLowerCase();
 
