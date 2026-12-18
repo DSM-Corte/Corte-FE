@@ -135,8 +135,81 @@ function createPlugin(classFor) {
   );
 }
 
+// 글자를 칠 때마다 커서에서 튀어나오는 입자. rise가 음수면 위로, 양수면 아래로 흐른다
+const BURST_BY_DECOR = {
+  winter: { glyphs: ["❄", "❅", "❆"], color: "#e0f2fe", rise: 34 },
+  jazz: { glyphs: ["♪", "♫", "★"], color: "#facc15", rise: -34 },
+  night: { glyphs: ["✦", "✧", "·"], color: "#f0abfc", rise: -26 },
+  memory: { glyphs: ["✿", "❀", "•"], color: "#fb923c", rise: 28 },
+};
+
+const MAX_LIVE_PARTICLES = 30;
+
+function createBurstPlugin(decor) {
+  const burst = BURST_BY_DECOR[decor];
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  return ViewPlugin.fromClass(
+    class {
+      constructor(view) {
+        this.view = view;
+        this.frameId = 0;
+        this.layer = document.createElement("div");
+        this.layer.className = "cm-fx-burst-layer";
+        this.layer.setAttribute("aria-hidden", "true");
+        view.dom.closest(".code-editor-shell")?.appendChild(this.layer);
+      }
+
+      update(update) {
+        const typed = update.transactions.some((transaction) => transaction.isUserEvent("input"));
+
+        if (!typed || !update.docChanged || reduceMotion) {
+          return;
+        }
+
+        // 화면 크기를 읽는 일은 업데이트가 끝난 다음 프레임에 한다
+        window.cancelAnimationFrame(this.frameId);
+        this.frameId = window.requestAnimationFrame(() => this.emit());
+      }
+
+      emit() {
+        const { view, layer } = this;
+        const shell = layer.parentElement;
+        const coords = view.coordsAtPos(view.state.selection.main.head);
+
+        if (!shell || !coords || layer.childElementCount >= MAX_LIVE_PARTICLES) {
+          return;
+        }
+
+        const shellRect = shell.getBoundingClientRect();
+        const count = 1 + Math.floor(Math.random() * 2);
+
+        for (let index = 0; index < count; index += 1) {
+          const particle = document.createElement("span");
+
+          particle.className = "cm-fx-burst";
+          particle.textContent = burst.glyphs[Math.floor(Math.random() * burst.glyphs.length)];
+          particle.style.left = `${coords.left - shellRect.left}px`;
+          particle.style.top = `${coords.top - shellRect.top}px`;
+          particle.style.color = burst.color;
+          particle.style.setProperty("--dx", `${Math.round((Math.random() - 0.5) * 36)}px`);
+          particle.style.setProperty("--dy", `${Math.round(burst.rise * (0.7 + Math.random() * 0.6))}px`);
+          particle.style.setProperty("--spin", `${Math.round((Math.random() - 0.5) * 120)}deg`);
+          particle.addEventListener("animationend", () => particle.remove(), { once: true });
+          layer.appendChild(particle);
+        }
+      }
+
+      destroy() {
+        window.cancelAnimationFrame(this.frameId);
+        this.layer.remove();
+      }
+    },
+  );
+}
+
 export function createCodeEffects(decor) {
   const classFor = CLASS_BY_DECOR[decor];
 
-  return classFor ? [typedField, createPlugin(classFor)] : [];
+  return classFor ? [typedField, createPlugin(classFor), createBurstPlugin(decor)] : [];
 }

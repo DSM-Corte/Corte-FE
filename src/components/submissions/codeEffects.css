@@ -122,7 +122,40 @@
   border-left-color: #fb923c;
 }
 
+/* ===== 코드를 칠 때 커서에서 튀어나오는 입자 ===== */
+.cm-fx-burst-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.cm-fx-burst {
+  position: absolute;
+  font-size: 13px;
+  line-height: 1;
+  text-shadow: 0 0 6px currentColor;
+  animation: fx-burst 0.9s ease-out forwards;
+}
+
+@keyframes fx-burst {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(0.6);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(1.1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .cm-fx-burst-layer {
+    display: none;
+  }
+
   .cm-fx-snow,
   .cm-fx-jazz,
   .cm-fx-night,
