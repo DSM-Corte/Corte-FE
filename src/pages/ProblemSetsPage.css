@@ -477,6 +477,20 @@
   }
 }
 
+.problem-sets-tiers {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+  background: var(--color-canvas);
+  border-radius: var(--radius-md);
+}
+
+.problem-sets-tiers > button {
+  justify-self: end;
+  color: var(--color-primary);
+}
+
 /* 문제 선택 칸의 검색 결과 없음, 불러오기 실패 */
 .problem-set-picker-empty {
   min-height: 120px;

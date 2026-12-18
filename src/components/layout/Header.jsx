@@ -121,7 +121,7 @@ function Header({ theme = "light", onToggleTheme, decor = "none", onChangeDecor 
                   <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
                 </>
               ) : (
-                <path d="M21 14.7A8 8 0 0 1 9.3 3 7 7 0 1 0 21 14.7z" />
+                <path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z" />
               )}
             </svg>
           </button>
@@ -132,8 +132,8 @@ function Header({ theme = "light", onToggleTheme, decor = "none", onChangeDecor 
               fill="none"
               viewBox="0 0 24 24"
             >
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 21c1.7-4 4.4-6 8-6s6.3 2 8 6" />
+              <circle cx="12" cy="7" r="4" />
+              <path d="M4 20c1.7-4 4.4-6 8-6s6.3 2 8 6" />
             </svg>
           </Link>
           {isLoggedIn && (

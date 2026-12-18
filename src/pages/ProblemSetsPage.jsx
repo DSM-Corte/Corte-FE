@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { isAdmin } from "../api/AuthApi";
 import { getCustomProblemSets, getWorkbookCatalogWithProgress } from "../api/ProblemSetApi";
+import TierRangeSlider from "../components/problems/TierRangeSlider";
+import { createDefaultFilters, getTierRankIndex, tierRankOptions } from "../components/problems/problemListConfig";
 import Button from "../components/common/Button";
 import TierBadge from "../components/problems/TierBadge";
 import { problemSetDefinitions } from "../data/problemSetDefinitions";
@@ -18,7 +20,8 @@ function getProgress(problems) {
 }
 
 function ProblemSetsPage() {
-  const [problems, setProblems] = useState([]);
+  const [filters, setFilters] = useState(createDefaultFilters);
+  const [catalog, setCatalog] = useState([]);
   const [customProblemSets, setCustomProblemSets] = useState([]);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -37,7 +40,7 @@ function ProblemSetsPage() {
           getCustomProblemSets(),
         ]);
         if (!ignore) {
-          setProblems(result);
+          setCatalog(result);
           setCustomProblemSets(workbooks);
         }
       } catch (error) {
@@ -54,6 +57,17 @@ function ProblemSetsPage() {
     };
   }, [reloadCount]);
 
+  const { tierMinIndex, tierMaxIndex } = filters;
+  const problems = useMemo(() => catalog.filter((problem) => {
+    const rank = getTierRankIndex(problem.tier);
+    return rank >= Number(tierMinIndex) && rank <= Number(tierMaxIndex);
+  }), [catalog, tierMinIndex, tierMaxIndex]);
+  const range = new URLSearchParams({
+    minTier: tierRankOptions[tierMinIndex],
+    maxTier: tierRankOptions[tierMaxIndex],
+  });
+
+  const allTiers = Number(tierMinIndex) === 0 && Number(tierMaxIndex) === tierRankOptions.length - 1;
   const problemSets = useMemo(
     () =>
       [
@@ -69,12 +83,12 @@ function ProblemSetsPage() {
           isCustom: false,
           problems: problems.filter(definition.filter),
         })),
-      ].filter((problemSet) => problemSet.isCustom || problemSet.problems.length > 0).map((problemSet) => ({
+      ].filter((problemSet) => (allTiers && problemSet.isCustom) || problemSet.problems.length > 0).map((problemSet) => ({
         ...problemSet,
         solvedCount: problemSet.problems.filter((problem) => problem.solved).length,
         progress: getProgress(problemSet.problems),
       })),
-    [customProblemSets, problems],
+    [customProblemSets, problems, allTiers],
   );
 
   return (
@@ -93,6 +107,14 @@ function ProblemSetsPage() {
             문제집 만들기
           </Link>
         )}
+      </section>
+
+      <section className="problem-sets-tiers" aria-label="문제 티어 필터">
+        <TierRangeSlider
+          filters={filters}
+          updateFilter={(key, value) => setFilters((current) => ({ ...current, [key]: value }))}
+        />
+        <button type="button" onClick={() => setFilters(createDefaultFilters())}>전체 티어</button>
       </section>
 
       <section className="problem-sets-grid" aria-label="문제집 목록">
@@ -117,7 +139,7 @@ function ProblemSetsPage() {
         )}
 
         {!error && !isLoading && problemSets.length === 0 && (
-          <p className="problem-sets-empty">아직 등록된 문제집이 없습니다.</p>
+          <p className="problem-sets-empty">{catalog.length ? "선택한 티어에 해당하는 문제가 없습니다." : "아직 등록된 문제집이 없습니다."}</p>
         )}
 
         {!error &&
@@ -160,7 +182,7 @@ function ProblemSetsPage() {
               </div>
 
               <Link
-                to={`/problems?set=${encodeURIComponent(problemSet.id)}`}
+                to={`/problems?set=${encodeURIComponent(problemSet.id)}&${range}`}
                 className="problem-set-card__action"
               >
                 문제 목록에서 이어보기

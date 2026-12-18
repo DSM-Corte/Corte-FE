@@ -30,9 +30,9 @@ function CommunityPostDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  // 목록에서 들어왔으면 그 목록 주소(탭, 검색어, 페이지)로 돌아간다
-  const listUrl = location.state?.listUrl ?? "/community";
   const [post, setPost] = useState(null);
+  const listUrl = location.state?.listUrl ??
+    (post?.type ? `/community?type=${post.type}` : "/community");
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [activeSnippet, setActiveSnippet] = useState(null);

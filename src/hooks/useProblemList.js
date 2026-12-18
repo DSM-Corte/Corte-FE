@@ -29,6 +29,12 @@ function createInitialFilters(searchParams) {
     nextFilters.tierMinIndex = String(first);
     nextFilters.tierMaxIndex = String(tierRankOptions.findLastIndex(matchesGroup));
   }
+  const min = tierRankOptions.indexOf(searchParams.get("minTier"));
+  const max = tierRankOptions.indexOf(searchParams.get("maxTier"));
+  if (min >= 0 && max >= min) {
+    nextFilters.tierMinIndex = String(min);
+    nextFilters.tierMaxIndex = String(max);
+  }
   nextFilters.keyword = searchParams.get("keyword") ?? "";
   nextFilters.problemSetId = searchParams.get("set") ?? "";
   nextFilters.selectedTags = getTagsFromSearchParams(searchParams);

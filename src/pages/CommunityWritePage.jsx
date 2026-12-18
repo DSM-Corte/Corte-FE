@@ -1,3 +1,4 @@
+import { isAdmin } from "../api/AuthApi";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { getCurrentUserId } from "../api/AuthApi";
@@ -593,8 +594,11 @@ function CommunityWritePage() {
             relatedProblemId: isProblemPostType ? relatedProblemId : "",
             type: postType,
           });
-      // 목록에서 왔다면 상세에서도 그 목록으로 돌아갈 수 있게 넘긴다
-      navigate(`/community/posts/${post.id}`, { state: location.state });
+      if (isEditing) {
+        navigate(`/community/posts/${post.id}`, { state: location.state });
+      } else {
+        navigate(`/community?type=${post.type}`);
+      }
     } catch (error) {
       setMessage({
         text: (isEditing && EDIT_ERROR_MESSAGES[error.code]) || error.message,
@@ -662,7 +666,7 @@ function CommunityWritePage() {
               value={postType}
               onChange={handlePostTypeChange}
             >
-              {BOARD_POST_TYPES.map((type) => (
+              {BOARD_POST_TYPES.filter((type) => type.key !== "notice" || isAdmin()).map((type) => (
                 <option value={type.key} key={type.key}>
                   {type.label}
                 </option>
