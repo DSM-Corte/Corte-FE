@@ -1,7 +1,12 @@
+import { useState } from "react";
 import Button from "../common/Button";
+import { hasCodeEffects } from "./codeEffects";
 import CodeMirrorEditor from "./CodeMirrorEditor";
 
+const EFFECT_STORAGE_KEY = "corte_code_effects";
+
 function CodeEditorPanel({
+  decor = "none",
   code,
   language,
   languageOptions,
@@ -20,6 +25,19 @@ function CodeEditorPanel({
   onRetryDraft,
   onRetrySave,
 }) {
+  // 효과 켜짐 여부는 이 브라우저에 저장한다. 처음에는 켜져 있다
+  const [effectsOn, setEffectsOn] = useState(
+    () => window.localStorage.getItem(EFFECT_STORAGE_KEY) !== "off",
+  );
+  const canUseEffects = hasCodeEffects(decor);
+
+  function toggleEffects() {
+    const next = !effectsOn;
+
+    setEffectsOn(next);
+    window.localStorage.setItem(EFFECT_STORAGE_KEY, next ? "on" : "off");
+  }
+
   return (
     <article className="submit-editor-panel">
       <div className="submit-toolbar">
@@ -40,6 +58,17 @@ function CodeEditorPanel({
         </label>
 
         <div className="submit-toolbar__actions">
+          {canUseEffects && (
+            <Button
+              type="button"
+              variant="pearl"
+              size="medium"
+              aria-pressed={effectsOn}
+              onClick={toggleEffects}
+            >
+              입력 효과 {effectsOn ? "켜짐" : "꺼짐"}
+            </Button>
+          )}
           {(onRetryDraft || onRetrySave) && (
             <Button type="button" variant="pearl" size="medium" onClick={onRetryDraft ?? onRetrySave}>
               {onRetryDraft ? "다시 불러오기" : "저장 재시도"}
@@ -73,6 +102,7 @@ function CodeEditorPanel({
         language={language}
         onChange={onChangeCode}
         readOnly={draftReadOnly}
+        effectDecor={canUseEffects && effectsOn ? decor : "none"}
       />
     </article>
   );

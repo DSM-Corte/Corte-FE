@@ -6,6 +6,7 @@ import { python } from "@codemirror/lang-python";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { keymap } from "@codemirror/view";
 import { useMemo } from "react";
+import { createCodeEffects } from "./codeEffects";
 
 const completionKeymap = keymap.of([
   {
@@ -30,18 +31,20 @@ function getLanguageExtensions(language) {
   return [];
 }
 
-function CodeMirrorEditor({ value, language, onChange, readOnly }) {
+// effectDecor는 입력 효과를 줄 꾸미기 테마 이름이다. 효과를 끄면 "none"을 받는다
+function CodeMirrorEditor({ value, language, onChange, readOnly, effectDecor = "none" }) {
   const extensions = useMemo(
     () => [
       autocompletion({ defaultKeymap: false }),
       completionKeymap,
       ...getLanguageExtensions(language),
+      ...createCodeEffects(effectDecor),
     ],
-    [language],
+    [language, effectDecor],
   );
 
   return (
-    <div className="code-editor-shell">
+    <div className="code-editor-shell" data-fx={effectDecor}>
       <CodeMirror
         value={value}
         readOnly={readOnly}

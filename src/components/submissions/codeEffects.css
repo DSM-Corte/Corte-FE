@@ -1,0 +1,132 @@
+/* 코드 입력 효과. 에디터는 항상 어두운 배경이라 라이트·다크 구분 없이 같은 색을 쓴다 */
+
+.code-editor-shell {
+  position: relative;
+}
+
+/* ===== 겨울 크리스마스: 2초 지난 코드 위에 눈이 쌓인다 ===== */
+.cm-fx-snow {
+  --snow-height: 3px;
+  background-image: linear-gradient(#f8fafc, #f8fafc);
+  background-repeat: no-repeat;
+  background-position: 0 1px;
+  background-size: 100% var(--snow-height);
+  border-radius: 2px 2px 0 0;
+  text-shadow: 0 -1px 3px rgba(226, 240, 255, 0.55);
+  animation: fx-snow-settle 1.2s ease-out;
+}
+
+.cm-fx-snow-1 {
+  --snow-height: 4px;
+}
+
+.cm-fx-snow-2 {
+  --snow-height: 5px;
+}
+
+@keyframes fx-snow-settle {
+  from {
+    background-size: 100% 0;
+  }
+}
+
+/* 입력창 바닥에도 눈이 쌓인 모양 */
+.code-editor-shell[data-fx="winter"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 14px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12px 14px, #f8fafc 9px, transparent 10px) 0 0 / 26px 14px repeat-x,
+    radial-gradient(circle at 4px 14px, #e2e8f0 6px, transparent 7px) 0 0 / 17px 14px repeat-x;
+  opacity: 0.9;
+}
+
+.code-editor-shell[data-fx="winter"] .cm-cursor {
+  border-left-color: #bae6fd;
+}
+
+/* ===== 별빛 재즈: 방금 친 글자가 노란 불빛으로 번쩍인다 ===== */
+.cm-fx-jazz {
+  animation: fx-jazz-flash 1.4s ease-out forwards;
+}
+
+@keyframes fx-jazz-flash {
+  from {
+    color: #fef08a;
+    text-shadow:
+      0 0 8px #facc15,
+      0 0 18px #7c3aed;
+  }
+
+  to {
+    text-shadow: 0 0 0 transparent;
+  }
+}
+
+.code-editor-shell[data-fx="jazz"] .cm-cursor {
+  border-left-color: #facc15;
+}
+
+/* ===== 사라지는 밤: 방금 쓴 글자가 일기장 잉크처럼 번졌다 마른다 ===== */
+.cm-fx-night {
+  animation: fx-night-ink 2.4s ease-out forwards;
+}
+
+@keyframes fx-night-ink {
+  from {
+    color: #fbcfe8;
+    text-shadow: 0 0 10px #f0abfc;
+    filter: blur(0.6px);
+  }
+
+  to {
+    text-shadow: 0 0 0 transparent;
+    filter: blur(0);
+  }
+}
+
+.code-editor-shell[data-fx="night"] .cm-cursor {
+  border-left-color: #f0abfc;
+}
+
+/* ===== 지워지는 기억: 오래된 코드가 흐릿해진다. 커서가 있는 줄은 또렷하게 ===== */
+.cm-fx-memory-1 {
+  --memory-opacity: 0.75;
+}
+
+.cm-fx-memory-2 {
+  --memory-opacity: 0.55;
+}
+
+.cm-fx-memory {
+  opacity: var(--memory-opacity);
+  animation: fx-memory-fade 1.6s ease-out;
+}
+
+@keyframes fx-memory-fade {
+  from {
+    opacity: 1;
+  }
+}
+
+.cm-activeLine .cm-fx-memory {
+  opacity: 1;
+  animation: none;
+}
+
+.code-editor-shell[data-fx="memory"] .cm-cursor {
+  border-left-color: #fb923c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-fx-snow,
+  .cm-fx-jazz,
+  .cm-fx-night,
+  .cm-fx-memory {
+    animation: none;
+  }
+}
