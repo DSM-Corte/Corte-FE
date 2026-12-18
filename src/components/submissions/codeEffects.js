@@ -9,14 +9,16 @@ import "./codeEffects.css";
 const TICK_MS = 400;
 // 이 시간이 지난 기록은 버린다. 가장 늦게 바뀌는 효과보다 길어야 한다
 const KEEP_MS = 12000;
+// 시간이 지나도 모양이 바뀌지 않는 테마는 기록을 버리지 않고 틱도 돌리지 않는다
+const TIMELESS_DECORS = ["winter"];
 const SNOW_AFTER_MS = 2000;
 
 const tickEffect = StateEffect.define();
 
 // 단어 나이(ms)를 받아 붙일 클래스를 돌려준다. 없으면 null
 const CLASS_BY_DECOR = {
-  // 에디터는 눈밭이다. 쓴 지 2초가 안 된 글자는 발자국처럼 눈이 파여 드러나고, 2초가 지나면 눈이 다시 덮는다
-  winter: (age) => (age >= SNOW_AFTER_MS ? "cm-fx-snow" : "cm-fx-trod"),
+  // 에디터는 눈밭이다. 친 글자와 밟은 단어는 발자국처럼 눈이 파여 계속 드러나 있고, 아직 밟지 않은 코드만 눈에 덮여 있다
+  winter: (age) => (age === Infinity ? "cm-fx-snow" : "cm-fx-trod"),
   jazz: (age) => (age < 1500 ? "cm-fx-jazz" : null),
   night: (age) => (age < 2500 ? "cm-fx-night" : null),
   memory: (age) => {
@@ -33,47 +35,51 @@ export function hasCodeEffects(decor) {
 }
 
 // 방금 입력한 범위와 시각. 글을 고치면 위치를 따라 움직인다
-const typedField = StateField.define({
-  create: () => [],
-  update(ranges, transaction) {
-    let next = ranges;
+// keepMs가 null이면 기록을 버리지 않는다
+function createTypedField(keepMs) {
+  return StateField.define({
+    create: () => [],
+    update(ranges, transaction) {
+      let next = ranges;
 
-    if (transaction.docChanged) {
-      next = ranges
-        .map((range) => ({
-          from: transaction.changes.mapPos(range.from, 1),
-          to: transaction.changes.mapPos(range.to, -1),
-          at: range.at,
-        }))
-        .filter((range) => range.from < range.to);
+      if (transaction.docChanged) {
+        next = ranges
+          .map((range) => ({
+            from: transaction.changes.mapPos(range.from, 1),
+            to: transaction.changes.mapPos(range.to, -1),
+            at: range.at,
+          }))
+          .filter((range) => range.from < range.to);
 
-      const now = Date.now();
-      transaction.changes.iterChanges((fromA, toA, fromB, toB) => {
-        if (toB > fromB) {
-          next.push({ from: fromB, to: toB, at: now });
-        }
-      });
-    }
-
-    // 커서를 옮기거나 클릭해서 밟은 단어도 방금 쓴 글자처럼 다룬다. 눈이 쓸려 나가고 2초 뒤 다시 쌓인다
-    if (!transaction.docChanged && transaction.isUserEvent("select")) {
-      const word = transaction.state.wordAt(transaction.newSelection.main.head);
-
-      if (word) {
-        next = [...next.slice(-200), { from: word.from, to: word.to, at: Date.now() }];
+        const now = Date.now();
+        transaction.changes.iterChanges((fromA, toA, fromB, toB) => {
+          if (toB > fromB) {
+            next.push({ from: fromB, to: toB, at: now });
+          }
+        });
       }
-    }
 
-    if (transaction.effects.some((effect) => effect.is(tickEffect))) {
-      const now = Date.now();
-      next = next.filter((range) => now - range.at < KEEP_MS);
-    }
+      // 커서를 옮기거나 클릭해서 밟은 단어도 방금 쓴 글자처럼 다룬다
+      if (!transaction.docChanged && transaction.isUserEvent("select")) {
+        const word = transaction.state.wordAt(transaction.newSelection.main.head);
 
-    return next;
-  },
-});
+        if (word) {
+          next = [...next, { from: word.from, to: word.to, at: Date.now() }];
+        }
+      }
 
-function buildDecorations(view, classFor) {
+      if (keepMs !== null && transaction.effects.some((effect) => effect.is(tickEffect))) {
+        const now = Date.now();
+        next = next.filter((range) => now - range.at < keepMs);
+      }
+
+      // 기록이 끝없이 늘지 않게 오래된 것부터 버린다
+      return next.length > 3000 ? next.slice(-3000) : next;
+    },
+  });
+}
+
+function buildDecorations(view, classFor, typedField) {
   const ranges = view.state.field(typedField);
   const now = Date.now();
   const marks = [];
@@ -103,14 +109,14 @@ function buildDecorations(view, classFor) {
   return Decoration.set(marks, true);
 }
 
-function createPlugin(classFor) {
+function createPlugin(classFor, typedField, timeless) {
   return ViewPlugin.fromClass(
     class {
       constructor(view) {
-        this.decorations = buildDecorations(view, classFor);
+        this.decorations = buildDecorations(view, classFor, typedField);
         // 방금 쓴 글자가 남아 있는 동안만 나이를 다시 계산한다
         this.timer = window.setInterval(() => {
-          if (!document.hidden && view.state.field(typedField).length > 0) {
+          if (!timeless && !document.hidden && view.state.field(typedField).length > 0) {
             view.dispatch({ effects: tickEffect.of(null) });
           }
         }, TICK_MS);
@@ -122,7 +128,7 @@ function createPlugin(classFor) {
         );
 
         if (update.docChanged || update.viewportChanged || ticked) {
-          this.decorations = buildDecorations(update.view, classFor);
+          this.decorations = buildDecorations(update.view, classFor, typedField);
         }
       }
 
@@ -278,5 +284,12 @@ function createBurstPlugin(decor) {
 export function createCodeEffects(decor) {
   const classFor = CLASS_BY_DECOR[decor];
 
-  return classFor ? [typedField, createPlugin(classFor), createBurstPlugin(decor)] : [];
+  if (!classFor) {
+    return [];
+  }
+
+  const timeless = TIMELESS_DECORS.includes(decor);
+  const typedField = createTypedField(timeless ? null : KEEP_MS);
+
+  return [typedField, createPlugin(classFor, typedField, timeless), createBurstPlugin(decor)];
 }
