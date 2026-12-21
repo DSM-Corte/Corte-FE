@@ -32,7 +32,6 @@ export function createDefaultFilters() {
     solvedMax: String(SOLVED_RANGE.max),
     averageMin: String(AVERAGE_RANGE.min),
     averageMax: String(AVERAGE_RANGE.max),
-    problemSetId: "",
   };
 }
 

@@ -815,7 +815,7 @@
 
 .problem-status {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
 }
 
 .problem-status__check {

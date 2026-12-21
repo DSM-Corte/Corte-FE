@@ -7,7 +7,7 @@ function ProblemTable({ problems }) {
         <span role="columnheader">#</span>
         <span role="columnheader">제목</span>
         <span role="columnheader">태그</span>
-        <span role="columnheader">해결</span>
+        <span className="problem-status" role="columnheader">해결</span>
       </div>
 
       {problems.map((problem) => (
