@@ -97,6 +97,7 @@ function ProblemListContent({ onRetry, searchParams }) {
 
 // 다시 시도하면 목록 화면을 새로 그려 문제 목록을 처음부터 다시 불러온다
 function ProblemListPage() {
+  // 주소가 바뀌면 새 목록의 필터를 주소 기준으로 초기화한다.
   const [searchParams] = useSearchParams();
   const [retryCount, setRetryCount] = useState(0);
 

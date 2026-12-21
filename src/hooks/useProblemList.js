@@ -64,6 +64,7 @@ function createEmptyPagination() {
 }
 
 function useProblemList(searchParams) {
+  // 필터를 초기화해도 주소에 지정된 문제집 범위는 유지한다.
   const problemSetId = searchParams.get("set") ?? "";
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
